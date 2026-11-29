@@ -1,0 +1,95 @@
+{# Autor: Emerson Flores Calsina. CU01, paso 4: carrito de compras y alternativas (paso 2). #}
+{% extends "base.html" %}
+{% block title %}Carrito · Mistianos{% endblock %}
+{% block content %}
+    <div class="titulo">
+        <div>
+            <p class="eyebrow">TU PEDIDO</p>
+            <h1>Carrito de compras</h1>
+        </div>
+        <a href="{% url 'tienda:tienda' %}">← Seguir comprando</a>
+    </div>
+    {% for p in problemas %}
+        <div class="aviso">
+            <strong>{% if p.producto %}{{ p.producto.nombre }}{% else %}Un producto{% endif %}:</strong> {{ p.texto }}
+            {% if p.alternativas %}
+                Te sugerimos:
+                {% for a in p.alternativas %}
+                    <form method="post" action="{% url 'tienda:carrito_agregar' %}" class="en-linea">
+                        {% csrf_token %}
+                        <input type="hidden" name="producto" value="{{ a.pk }}">
+                        <input type="hidden" name="cantidad" value="1">
+                        <input type="hidden" name="siguiente" value="{% url 'tienda:carrito' %}">
+                        <button class="enlace">{{ a.nombre }} (S/ {{ a.precio|floatformat:'2u' }})</button>
+                    </form>{% if not forloop.last %}, {% endif %}
+                {% endfor %}
+            {% endif %}
+            <form method="post" action="{% url 'tienda:carrito_quitar' %}" class="en-linea">
+                {% csrf_token %}
+                <input type="hidden" name="producto" value="{{ p.clave }}">
+                <button class="enlace">Quitar del carrito</button>
+            </form>
+        </div>
+    {% endfor %}
+    {% if lineas %}
+        <div class="tabla">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Producto</th>
+                        <th>Precio</th>
+                        <th>Cantidad</th>
+                        <th>Subtotal</th>
+                        <th><span class="solo-lectores">Acciones</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for linea in lineas %}
+                        <tr>
+                            <td><a href="{% url 'tienda:producto' linea.producto.pk %}">{{ linea.producto.nombre }}</a>{% if linea.presentacion or linea.sabor or linea.dedicatoria %}<br><small>{% if linea.presentacion %}{{ linea.presentacion.nombre }}{% endif %}{% if linea.sabor %} · {{ linea.sabor }}{% endif %}{% if linea.dedicatoria %} · «{{ linea.dedicatoria }}»{% endif %}</small>{% endif %}</td>
+                            <td class="importe">S/ {{ linea.precio|floatformat:'2u' }}</td>
+                            <td>
+                                <form method="post" action="{% url 'tienda:carrito_actualizar' %}" class="en-linea cantidad-form">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="producto" value="{{ linea.producto.pk }}">
+                                    <label class="solo-lectores" for="c{{ linea.producto.pk }}">Cantidad</label>
+                                    <input id="c{{ linea.producto.pk }}" type="number" name="cantidad" min="1" max="99" value="{{ linea.cantidad }}">
+                                    <button class="enlace">Actualizar</button>
+                                </form>
+                            </td>
+                            <td class="importe">S/ {{ linea.subtotal|floatformat:'2u' }}</td>
+                            <td>
+                                <form method="post" action="{% url 'tienda:carrito_quitar' %}" class="en-linea">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="producto" value="{{ linea.producto.pk }}">
+                                    <button class="enlace">Quitar</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <th colspan="3">Total</th>
+                        <th class="importe">S/ {{ total|floatformat:'2u' }}</th>
+                        <th></th>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+        <div class="acciones espacio-arriba">
+            {% if problemas %}
+                <p>Resuelve los avisos de arriba para continuar con el pago.</p>
+            {% elif rol_actual == "Cliente" %}
+                <a class="boton" href="{% url 'tienda:checkout' %}">Continuar con el pago →</a>
+            {% elif not user.is_authenticated %}
+                <a class="boton" href="{% url 'usuarios:ingresar' %}?next={% url 'tienda:checkout' %}">Ingresa para pagar →</a>
+                <a href="{% url 'usuarios:registro' %}?next={% url 'tienda:checkout' %}">Crear una cuenta</a>
+            {% else %}
+                <p>Las compras en línea se hacen con una cuenta de cliente.</p>
+            {% endif %}
+        </div>
+    {% elif not problemas %}
+        <p class="vacio">Tu carrito está vacío. <a href="{% url 'tienda:tienda' %}">Descubre nuestros productos</a>.</p>
+    {% endif %}
+{% endblock %}

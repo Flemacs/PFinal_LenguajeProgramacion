@@ -1,0 +1,10 @@
+"""Registro de la aplicación de reportes. Autor: Emerson Flores Calsina."""
+
+from django.apps import AppConfig
+
+
+class ReportesConfig(AppConfig):
+    default_auto_field = "django.db.models.BigAutoField"
+    name = "apps.reportes"
+    label = "reportes"
+    verbose_name = "Reportes"

@@ -1,0 +1,25 @@
+{# Autor: Emerson Flores Calsina. Página de registro (guía 4.6.1.2). #}
+{% extends "base.html" %}
+{% block title %}Regístrate · Mistianos{% endblock %}
+{% block content %}
+    <section class="panel">
+        <p class="eyebrow">NUEVO CLIENTE</p>
+        <h1>Regístrate</h1>
+        <p>Crea tu cuenta para pedir en línea y seguir el estado de tus pedidos.</p>
+        <form method="post">
+            {% csrf_token %}
+            {{ form.non_field_errors }}
+            {% for field in form %}
+                <div class="campo">
+                    {{ field.label_tag }}
+                    {{ field }}
+                    {{ field.errors }}
+                </div>
+            {% endfor %}
+            <div class="acciones">
+                <button>Registrarse</button>
+                <a href="{% url 'usuarios:ingresar' %}">Ya tengo cuenta</a>
+            </div>
+        </form>
+    </section>
+{% endblock %}

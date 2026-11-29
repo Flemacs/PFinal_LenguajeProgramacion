@@ -1,0 +1,75 @@
+{# Autor: Emerson Flores Calsina. Página de contacto (guía 4.6.1.7): canales, horario, formulario y preguntas frecuentes. #}
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Contáctanos · Mistianos{% endblock %}
+{% block content %}
+<div class="landing">
+    <section class="contacto">
+        <div class="contacto-intro">
+            <p class="eyebrow">ESTAMOS PARA AYUDARTE</p>
+            <h1>Cuéntanos tu momento especial.</h1>
+            <p class="hero-descripcion">Consultas, pedidos para eventos o el estado de una entrega: escríbenos por el canal que prefieras. Respondemos en menos de 24 horas.</p>
+            <ul class="canales">
+                <li class="canal">
+                    <span class="canal-icono" aria-hidden="true">💬</span>
+                    <div><small>WhatsApp y pedidos</small><a href="https://wa.me/{{ contacto.whatsapp }}" target="_blank" rel="noopener">{{ contacto.whatsapp_visible }}</a></div>
+                </li>
+                <li class="canal">
+                    <span class="canal-icono" aria-hidden="true">☎</span>
+                    <div><small>Teléfono fijo</small><a href="tel:{{ contacto.telefono|cut:' '|cut:'('|cut:')' }}">{{ contacto.telefono }}</a></div>
+                </li>
+                <li class="canal">
+                    <span class="canal-icono" aria-hidden="true">✉</span>
+                    <div><small>Correo</small><a href="mailto:{{ contacto.correo }}">{{ contacto.correo }}</a></div>
+                </li>
+                <li class="canal">
+                    <span class="canal-icono" aria-hidden="true">⌂</span>
+                    <div><small>Tienda</small><span>{{ contacto.direccion }}</span></div>
+                </li>
+            </ul>
+            <div class="horario">
+                <h2>Horario de atención</h2>
+                <dl class="ficha">
+                    {% for dias, horas in contacto.horario %}<dt>{{ dias }}</dt><dd>{{ horas }}</dd>{% endfor %}
+                </dl>
+            </div>
+        </div>
+
+        <form method="post" class="panel" id="form-contacto" data-whatsapp="{{ contacto.whatsapp }}">
+            {% csrf_token %}
+            <h2>Envíanos un mensaje</h2>
+            {{ form.non_field_errors }}
+            <div class="campo">{{ form.nombre.label_tag }}{{ form.nombre }}{{ form.nombre.errors }}</div>
+            <div class="fila">
+                <div class="campo">{{ form.correo.label_tag }}{{ form.correo }}{{ form.correo.errors }}</div>
+                <div class="campo">{{ form.telefono.label_tag }}{{ form.telefono }}{{ form.telefono.errors }}</div>
+            </div>
+            <div class="campo">{{ form.motivo.label_tag }}{{ form.motivo }}{{ form.motivo.errors }}</div>
+            <div class="campo">{{ form.asunto.label_tag }}{{ form.asunto }}{{ form.asunto.errors }}</div>
+            <div class="acciones">
+                <button>Enviar mensaje</button>
+                <button type="button" class="secundario" id="enviar-whatsapp">Enviar por WhatsApp</button>
+            </div>
+            <small>¿Quieres una torta a medida? <a href="{% url 'tienda:personalizadas' %}#disena">Diséñala aquí</a> y recibe un precio estimado al instante.</small>
+        </form>
+    </section>
+
+    <section>
+        <div class="titulo">
+            <div>
+                <p class="eyebrow">PREGUNTAS FRECUENTES</p>
+                <h2>Antes de escribirnos</h2>
+            </div>
+        </div>
+        <div class="preguntas">
+            {% for pregunta, respuesta in preguntas %}
+                <details>
+                    <summary>{{ pregunta }}</summary>
+                    <p>{{ respuesta }}</p>
+                </details>
+            {% endfor %}
+        </div>
+    </section>
+</div>
+<script src="{% static 'js/contacto.js' %}" defer></script>
+{% endblock %}

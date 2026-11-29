@@ -1,0 +1,16 @@
+{# Autor: Emerson Flores Calsina. Alta y edición de promociones. #}
+{% extends "base.html" %}
+{% block content %}
+    <section class="panel">
+        <a href="{% url 'tienda:promociones' %}">← Volver a promociones</a>
+        <h1>{% if promocion %}Editar promoción{% else %}Nueva promoción{% endif %}</h1>
+        <form method="post">
+            {% csrf_token %}
+            {{ form.non_field_errors }}
+            {% for field in form %}
+                <div class="campo">{{ field.label_tag }}{{ field }}{{ field.errors }}{% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}</div>
+            {% endfor %}
+            <div class="acciones"><button>Guardar promoción</button><a href="{% url 'tienda:promociones' %}">Cancelar</a></div>
+        </form>
+    </section>
+{% endblock %}

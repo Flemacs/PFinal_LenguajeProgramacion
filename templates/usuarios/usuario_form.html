@@ -1,0 +1,26 @@
+{# Autor: Emerson Flores Calsina. CU07: crear o modificar usuario. #}
+{% extends "base.html" %}
+{% block title %}{% if usuario %}Editar{% else %}Nuevo{% endif %} usuario · Mistianos{% endblock %}
+{% block content %}
+    <section class="panel">
+        <a href="{% url 'usuarios:lista' %}">← Volver a usuarios</a>
+        <h1>{% if usuario %}Editar usuario{% else %}Nuevo usuario{% endif %}</h1>
+        <p>El rol define las páginas a las que accede la cuenta. Empleado y Administrador entran a Gestión.</p>
+        <form method="post">
+            {% csrf_token %}
+            {{ form.non_field_errors }}
+            {% for field in form %}
+                <div class="campo">
+                    {{ field.label_tag }}
+                    {{ field }}
+                    {{ field.errors }}
+                    {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
+                </div>
+            {% endfor %}
+            <div class="acciones">
+                <button>Guardar usuario</button>
+                <a href="{% url 'usuarios:lista' %}">Cancelar</a>
+            </div>
+        </form>
+    </section>
+{% endblock %}

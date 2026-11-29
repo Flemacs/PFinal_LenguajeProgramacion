@@ -1,0 +1,65 @@
+{# Autor: Emerson Flores Calsina. CU05 Gestionar Inventario: niveles de stock y alertas. #}
+{% extends "base.html" %}
+{% block title %}Inventario · Mistianos{% endblock %}
+{% block content %}
+    <div class="titulo">
+        <div>
+            <p class="eyebrow">ESPACIO DEL PERSONAL</p>
+            <h1>Inventario</h1>
+            <p>Stock de cada producto, nivel mínimo y proveedor. La alerta la deduce una regla Datalog.</p>
+        </div>
+        <div class="acciones">
+            <a class="boton" href="{% url 'inventario:movimiento_nuevo' %}">+ Registrar movimiento</a>
+            <a href="{% url 'nuevo' %}">Nuevo producto</a>
+        </div>
+    </div>
+    <div class="indicadores">
+        <div class="indicador"><small>Productos listados</small><strong>{{ resumen.productos }}</strong></div>
+        <div class="indicador"><small>Unidades en stock</small><strong>{{ resumen.unidades }}</strong></div>
+        <div class="indicador"><small>Valor a precio de venta</small><strong>S/ {{ resumen.valor|floatformat:'2u' }}</strong></div>
+        <div class="indicador"><small>Por reponer</small><strong>{{ resumen.bajo_minimo }}</strong></div>
+    </div>
+    <form method="get" class="filtros">
+        <div>
+            <label for="q">Buscar por nombre o código</label>
+            <input id="q" name="q" value="{{ q }}">
+        </div>
+        <div class="casilla">
+            <input id="bajo" type="checkbox" name="bajo" value="1" {% if solo_bajo %}checked{% endif %}>
+            <label for="bajo">Solo por reponer</label>
+        </div>
+        <button>Filtrar</button>
+        <a href="{% url 'inventario:inventario' %}">Limpiar</a>
+    </form>
+    <p class="acciones espacio-arriba"><a href="{% url 'inventario:movimientos' %}">Historial de movimientos</a> <a href="{% url 'inventario:proveedores' %}">Proveedores</a></p>
+    <div class="tabla">
+        <table>
+            <thead><tr><th>Producto</th><th>Categoría</th><th>Stock</th><th>Mínimo</th><th>Proveedor</th><th>Situación</th><th>Acciones</th></tr></thead>
+            <tbody>
+                {% for f in page_obj %}
+                    <tr>
+                        <td>{{ f.producto.codigo }} · {{ f.producto.nombre }}{% if not f.producto.activo %} <small>(inactivo)</small>{% endif %}</td>
+                        <td>{{ f.producto.categoria.nombre }}</td>
+                        <td><strong>{{ f.producto.stock }}</strong></td>
+                        <td>{{ f.minimo }}</td>
+                        <td>{{ f.proveedor|default:'—' }}</td>
+                        <td>
+                            {% if f.agotado %}<span class="estado estado-cancelado">Agotado</span>
+                            {% elif f.reponer %}<span class="estado estado-pendiente">Reponer</span>
+                            {% else %}<span class="estado estado-confirmado">Suficiente</span>{% endif %}
+                        </td>
+                        <td>
+                            <a href="{% url 'inventario:movimiento_nuevo' %}?producto={{ f.producto.pk }}">Movimiento</a> ·
+                            <a href="{% url 'inventario:editar' f.producto.pk %}">Mínimo y proveedor</a> ·
+                            <a href="{% url 'tienda:producto_opciones' f.producto.pk %}">Tamaños y sabores</a> ·
+                            <a href="{% url 'inventario:movimientos' %}?producto={{ f.producto.pk }}">Historial</a>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="7">{% if solo_bajo %}Ningún producto necesita reposición.{% else %}No hay productos que coincidan.{% endif %}</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% include "pedidos/paginacion.html" %}
+{% endblock %}

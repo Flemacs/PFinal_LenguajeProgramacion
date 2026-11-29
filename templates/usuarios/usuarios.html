@@ -1,0 +1,65 @@
+{# Autor: Emerson Flores Calsina. CU07 Gestionar Usuarios: lista. #}
+{% extends "base.html" %}
+{% block title %}Usuarios · Mistianos{% endblock %}
+{% block content %}
+    <div class="titulo">
+        <div>
+            <p class="eyebrow">ESPACIO DEL ADMINISTRADOR</p>
+            <h1>Usuarios</h1>
+            <p>Cuentas de clientes, empleados, administradores y repartidores.</p>
+        </div>
+        <a class="boton" href="{% url 'usuarios:nuevo' %}">+ Nuevo usuario</a>
+    </div>
+    <form method="get" class="filtros">
+        <div>
+            <label for="q">Buscar por usuario, nombre o correo</label>
+            <input id="q" name="q" value="{{ q }}">
+        </div>
+        <div>
+            <label for="rol">Rol</label>
+            <select id="rol" name="rol">
+                <option value="">Todos</option>
+                {% for r in roles %}
+                    <option value="{{ r }}" {% if r == rol %}selected{% endif %}>{{ r }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <button>Buscar</button>
+        <a href="{% url 'usuarios:lista' %}">Limpiar</a>
+    </form>
+    <div class="tabla">
+        <table>
+            <thead>
+                <tr>
+                    <th>Usuario</th>
+                    <th>Nombre</th>
+                    <th>Correo</th>
+                    <th>Rol</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u, rol_usuario in filas %}
+                    <tr>
+                        <td>{{ u.username }}</td>
+                        <td>{{ u.get_full_name|default:'—' }}</td>
+                        <td>{{ u.email|default:'—' }}</td>
+                        <td><span class="etiqueta">{{ rol_usuario }}</span></td>
+                        <td>{% if u.is_active %}Activa{% else %}Inactiva{% endif %}</td>
+                        <td>
+                            <a href="{% url 'usuarios:editar' u.pk %}">Editar</a>
+                            ·
+                            <a href="{% url 'usuarios:eliminar' u.pk %}">Eliminar</a>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="6">No hay usuarios que coincidan con la búsqueda. <a href="{% url 'usuarios:lista' %}">Ver todos</a>.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% include "pedidos/paginacion.html" %}
+{% endblock %}

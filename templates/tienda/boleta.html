@@ -1,0 +1,43 @@
+{# Autor: Emerson Flores Calsina. Boleta de venta electrónica imprimible (demostración). #}
+{% extends "base.html" %}
+{% block title %}Boleta {{ boleta.numero }} · Mistianos{% endblock %}
+{% block content %}
+    <p class="no-imprimir"><a href="{% url 'tienda:pedido' pedido.pk %}">← Volver al pedido</a> · <button class="enlace" onclick="window.print()">Imprimir o guardar como PDF</button></p>
+    <article class="panel boleta">
+        <header class="boleta-cabecera">
+            <div>
+                <strong class="marca-boleta">Mistianos</strong>
+                <small>Pastelería fina · Arequipa · Documento de demostración académica</small>
+            </div>
+            <div class="boleta-numero">
+                <small>BOLETA DE VENTA ELECTRÓNICA</small>
+                <strong>{{ boleta.numero }}</strong>
+            </div>
+        </header>
+        <dl class="ficha">
+            <dt>Fecha de emisión</dt><dd>{{ pedido.fecha|date:"d/m/Y H:i" }}</dd>
+            <dt>Cliente</dt><dd>{{ pedido.cliente }}</dd>
+            {% if info %}<dt>Forma de pago</dt><dd>{{ info.get_metodo_pago_display }}</dd>{% endif %}
+        </dl>
+        <table>
+            <thead><tr><th>Cant.</th><th>Descripción</th><th>P. unit.</th><th>Importe</th></tr></thead>
+            <tbody>
+                {% for linea in boleta.lineas %}
+                    <tr>
+                        <td>{{ linea.cantidad }}</td>
+                        <td>{{ linea.producto.codigo }} · {{ linea.producto.nombre }}{% if linea.opcion %}<br><small>{{ linea.opcion.resumen }}</small>{% endif %}</td>
+                        <td class="importe">S/ {{ linea.precio_unitario|floatformat:'2u' }}</td>
+                        <td class="importe">S/ {{ linea.subtotal|floatformat:'2u' }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <dl class="totales">
+            {% if boleta.descuento %}<dt>Importe bruto</dt><dd>S/ {{ boleta.bruto|floatformat:'2u' }}</dd><dt>Descuento</dt><dd>− S/ {{ boleta.descuento|floatformat:'2u' }}</dd>{% endif %}
+            <dt>Op. gravada</dt><dd>S/ {{ boleta.subtotal|floatformat:'2u' }}</dd>
+            <dt>IGV (18 %)</dt><dd>S/ {{ boleta.igv|floatformat:'2u' }}</dd>
+            <dt><strong>Importe total</strong></dt><dd><strong>S/ {{ boleta.total|floatformat:'2u' }}</strong></dd>
+        </dl>
+        <small>Representación impresa de una boleta ficticia; no tiene validez tributaria.</small>
+    </article>
+{% endblock %}

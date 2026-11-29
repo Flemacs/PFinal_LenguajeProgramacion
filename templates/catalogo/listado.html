@@ -1,0 +1,188 @@
+{# Autor: Kevin Santiago Morales Zúñiga. Colaborador: neoaerial9-dev. #}
+{% extends "base.html" %}
+{% load static catalogo_imagenes %}
+{% block content %}
+    <div class="titulo">
+        <div>
+            <p class="eyebrow">
+                {% if gestion %}
+                    ESPACIO DEL PERSONAL
+                {% else %}
+                    PASTELERÍA FINA
+                {% endif %}
+            </p>
+            <h1>
+                {% if gestion %}
+                    Gestión de productos
+                {% else %}
+                    Nuestro catálogo
+                {% endif %}
+            </h1>
+            <p>
+                {% if gestion %}
+                    Consulta y administra productos activos e inactivos.
+                {% else %}
+                    Encuentra un detalle para cada ocasión.
+                {% endif %}
+            </p>
+        </div>
+        {% if gestion %}
+            <a class="boton" href="{% url 'nuevo' %}">+ Nuevo producto</a>
+        {% endif %}
+    </div>
+    <form class="filtros" method="get">
+        <div>
+            <label for="q">Buscar por nombre o código</label>
+            <input id="q" name="q" value="{{ q }}" placeholder="Ej. torta o DEMO-01">
+        </div>
+        <div>
+            <label for="categoria">Categoría</label>
+            <select id="categoria" name="categoria">
+                <option value="">Todas las categorías</option>
+                {% for c in categorias %}
+                    <option value="{{ c.pk }}"
+                            {% if categoria == c.pk|stringformat:'s' %}selected{% endif %}>{{ c.nombre }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <button>Buscar</button>
+        <a href="{% if gestion %}{% url 'gestion' %}{% else %}{% url 'catalogo' %}{% endif %}">Limpiar</a>
+    </form>
+    <div class="resumen">
+        <span>{{ page_obj.paginator.count }} producto{{ page_obj.paginator.count|pluralize:'s' }}</span>
+        {% if gestion %}
+            <span>
+                Valor del stock filtrado:
+                <strong>
+                    S/
+                    {{ total|floatformat:'2u' }}
+                </strong>
+                <small>· No representa ventas</small>
+            </span>
+        {% endif %}
+    </div>
+    {% if gestion %}
+        <!-- S16 y S17: resumen real del catálogo filtrado, sin modificar existencias. -->
+        <section aria-labelledby="titulo-resumen" class="consulta-catalogo">
+            <h2 id="titulo-resumen">Resumen del catálogo filtrado</h2>
+            <p>{{ resumen.unidades }} unidades · {{ resumen.sin_stock }} productos sin stock · {{ resumen.activos }} productos activos</p>
+            <div class="tabla">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Categoría</th>
+                            <th>Productos</th>
+                            <th>Unidades</th>
+                            <th>Sin stock</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for fila in resumen.por_categoria %}
+                            <tr>
+                                <td>{{ fila.categoria }}</td>
+                                <td>{{ fila.productos }}</td>
+                                <td>{{ fila.unidades }}</td>
+                                <td>{{ fila.sin_stock }}</td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="4">No hay datos para resumir.</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <p class="nota">Consulta de existencias del conjunto filtrado antes de paginar. No representa ventas.</p>
+        </section>
+        <div class="tabla">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Código / Producto</th>
+                        <th>Categoría</th>
+                        <th>Precio</th>
+                        <th>Stock</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for producto in page_obj %}
+                        <tr>
+                            <td>
+                                {% imagen_producto producto as imagen %}
+                                <div class="producto-resumen">
+                                    <img src="{% static imagen.ruta %}" alt="{{ imagen.alt }}"
+                                         width="64" height="64" loading="lazy" decoding="async">
+                                    <div>
+                                        <small>{{ producto.codigo }}</small>
+                                        <br>
+                                        <a href="{% url 'detalle' producto.pk %}">{{ producto.nombre }}</a>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>{{ producto.categoria }}</td>
+                            <td class="importe">
+                                S/
+                                {{ producto.precio|floatformat:'2u' }}
+                            </td>
+                            <td>{{ producto.stock }}</td>
+                            <td>
+                                {% if producto.activo %}
+                                    Activo
+                                {% else %}
+                                    Inactivo
+                                {% endif %}
+                            </td>
+                            <td class="acciones">
+                                <a href="{% url 'editar' producto.pk %}">Editar</a>
+                                <a href="{% url 'eliminar' producto.pk %}">Eliminar</a>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="6">
+                                {% if q or categoria %}
+                                    No hay productos que coincidan con la búsqueda. <a href="{% url 'gestion' %}">Ver todos los productos</a>.
+                                {% else %}
+                                    Aún no hay productos registrados. <a href="{% url 'nuevo' %}">Registrar el primer producto</a>.
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="tarjetas">
+            {% for producto in page_obj %}
+                {% include "catalogo/tarjeta.html" %}
+            {% empty %}
+                <p class="vacio">
+                    {% if q or categoria %}
+                        No hay productos que coincidan con la búsqueda. <a href="{% url 'catalogo' %}">Ver todo el catálogo</a>.
+                    {% else %}
+                        Todavía no hay productos publicados. Vuelve pronto para conocer nuestra selección.
+                    {% endif %}
+                </p>
+            {% endfor %}
+        </div>
+        <p class="nota nota-imagenes">Fotografías ilustrativas. Productos y precios de demostración académica.</p>
+    {% endif %}
+    {% if page_obj.paginator.num_pages > 1 %}
+        <nav class="paginacion" aria-label="Páginas de resultados">
+            {% if page_obj.has_previous %}
+                <a href="?{% if filtros %}{{ filtros }}&amp;{% endif %}page={{ page_obj.previous_page_number }}">← Anterior</a>
+            {% endif %}
+            <span>
+                Página
+                {{ page_obj.number }}
+                de
+                {{ page_obj.paginator.num_pages }}
+            </span>
+            {% if page_obj.has_next %}
+                <a href="?{% if filtros %}{{ filtros }}&amp;{% endif %}page={{ page_obj.next_page_number }}">Siguiente →</a>
+            {% endif %}
+        </nav>
+    {% endif %}
+{% endblock %}

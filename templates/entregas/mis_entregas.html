@@ -1,0 +1,52 @@
+{# Autor: Emerson Flores Calsina. Página del repartidor (CU08, pasos 5-6). #}
+{% extends "base.html" %}
+{% block title %}Mis entregas · Mistianos{% endblock %}
+{% block content %}
+    <p class="eyebrow">ESPACIO DEL REPARTIDOR</p>
+    <h1>Mis entregas</h1>
+    <div class="tarjetas">
+        {% for e in en_curso %}
+            <article class="panel entrega">
+                <p class="eyebrow">PEDIDO N.º {{ e.pedido_id }} · {{ e.get_estado_display|upper }}</p>
+                <h3>{{ e.pedido.cliente }}</h3>
+                <dl class="ficha">
+                    <dt>Teléfono</dt><dd><a href="tel:{{ e.pedido.cliente.telefono }}">{{ e.pedido.cliente.telefono }}</a></dd>
+                    <dt>Dirección</dt><dd>{{ e.pedido.info.direccion_entrega }}{% if e.pedido.info.distrito %}, {{ e.pedido.info.distrito }}{% endif %}</dd>
+                    <dt>Cobrar</dt><dd>{{ e.pedido.info.get_metodo_pago_display }} · S/ {{ e.pedido.info.total_a_pagar|floatformat:'2u' }}{% if e.pedido.info.vuelto %} (vuelto S/ {{ e.pedido.info.vuelto|floatformat:'2u' }}){% endif %}</dd>
+                    <dt>Productos</dt><dd>{% for d in e.pedido.detalles.all %}{{ d.cantidad }} × {{ d.producto.nombre }}{% if d.opcion %} ({{ d.opcion.resumen }}){% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}</dd>
+                    {% if e.pedido.observaciones %}<dt>Indicaciones</dt><dd>{{ e.pedido.observaciones }}</dd>{% endif %}
+                </dl>
+                <div class="acciones">
+                    {% if e.estado == "asignada" %}
+                        <form method="post" action="{% url 'entregas:accion' e.pk 'salir' %}">{% csrf_token %}<button>Salir a entregar</button></form>
+                    {% else %}
+                        <form method="post" action="{% url 'entregas:accion' e.pk 'entregar' %}">{% csrf_token %}<button>Confirmar entrega</button></form>
+                    {% endif %}
+                </div>
+                <details>
+                    <summary>Reportar un problema</summary>
+                    <form method="post" action="{% url 'entregas:accion' e.pk 'incidencia' %}">
+                        {% csrf_token %}
+                        <div class="campo">{{ form_incidencia.motivo.label_tag }}{{ form_incidencia.motivo }}</div>
+                        <button class="peligro">Reportar incidencia</button>
+                    </form>
+                </details>
+            </article>
+        {% empty %}
+            <p class="vacio">No tienes entregas asignadas por ahora.</p>
+        {% endfor %}
+    </div>
+    <h2>Historial</h2>
+    <div class="tabla">
+        <table>
+            <thead><tr><th>Pedido</th><th>Cliente</th><th>Estado</th><th>Llegada</th><th>Duración</th></tr></thead>
+            <tbody>
+                {% for e in historial %}
+                    <tr><td>N.º {{ e.pedido_id }}</td><td>{{ e.pedido.cliente }}</td><td>{{ e.get_estado_display }}</td><td>{{ e.fecha_llegada|date:"d/m/Y H:i"|default:'—' }}</td><td>{% if e.duracion_minutos is not None %}{{ e.duracion_minutos }} min{% else %}—{% endif %}</td></tr>
+                {% empty %}
+                    <tr><td colspan="5">Aún no has terminado entregas.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

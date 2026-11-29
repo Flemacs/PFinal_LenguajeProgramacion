@@ -1,0 +1,37 @@
+{# Autor: Emerson Flores Calsina. Página «Sobre nosotros» (guía 4.6.1.4). #}
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Nosotros · Mistianos{% endblock %}
+{% block content %}
+    <section class="hero">
+        <figure class="hero-foto">
+            <img src="{% static 'img/pasteleria/torta-frutos-rojos.jpg' %}"
+                 alt="Torta decorada con fresas, frambuesas y arándanos" width="960" height="960" decoding="async">
+            <figcaption>Hecho a mano, cada día.</figcaption>
+        </figure>
+        <div class="hero-texto">
+            <p class="eyebrow">SOBRE NOSOTROS</p>
+            <h1>Cada bocado, una experiencia</h1>
+            <p class="hero-descripcion">
+                En Mistianos creemos que cada bocado debe ser una experiencia inolvidable. Nuestra pasión
+                por la repostería nace de combinar la tradición familiar con la innovación para crear
+                delicias que conquisten el paladar de nuestros clientes.
+            </p>
+            <p>
+                Cada uno de nuestros productos se elabora con ingredientes frescos, de la mejor calidad
+                y con mucho cariño: desde tortas personalizadas para ocasiones especiales hasta
+                postres individuales y bocaditos para compartir.
+            </p>
+            <p>
+                Nuestro equipo de pasteleros cuida cada detalle para que tu celebración sea aún más
+                memorable. Ahora puedes pedir en línea, elegir delivery o recojo en tienda y seguir tu
+                pedido desde tu cuenta. ¡Gracias por permitirnos endulzar tu día!
+            </p>
+            <div class="acciones">
+                <a class="boton" href="{% url 'tienda:tienda' %}">Ir a la tienda →</a>
+                <a href="{% url 'tienda:contacto' %}">Escríbenos</a>
+            </div>
+            <p class="nota">Demostración académica · Datos ficticios.</p>
+        </div>
+    </section>
+{% endblock %}

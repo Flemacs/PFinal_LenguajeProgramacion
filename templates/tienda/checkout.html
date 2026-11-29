@@ -1,0 +1,78 @@
+{# Autor: Emerson Flores Calsina. CU01, pasos 3 a 7: entrega, pago y confirmación. #}
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Pagar · Mistianos{% endblock %}
+{% block content %}
+    <a href="{% url 'tienda:carrito' %}">← Volver al carrito</a>
+    <h1>Confirmar pedido</h1>
+    <div class="dos-columnas">
+        <form method="post" class="panel ancho" id="form-pago">
+            {% csrf_token %}
+            {{ form.token }}
+            {{ form.non_field_errors }}
+            <fieldset>
+                <legend>1. Entrega</legend>
+                <div class="campo opciones">{{ form.tipo_entrega.label_tag }}{{ form.tipo_entrega }}{{ form.tipo_entrega.errors }}</div>
+                <div class="solo-delivery">
+                    <div class="campo">{{ form.direccion.label_tag }}{{ form.direccion }}{{ form.direccion.errors }}</div>
+                    <div class="campo">{{ form.distrito.label_tag }}{{ form.distrito }}{{ form.distrito.errors }}</div>
+                </div>
+            </fieldset>
+            <fieldset>
+                <legend>2. Pago</legend>
+                <div class="campo opciones">{{ form.metodo_pago.label_tag }}{{ form.metodo_pago }}{{ form.metodo_pago.errors }}</div>
+                <div class="pago" data-metodo="tarjeta">
+                    <div class="campo">{{ form.numero_tarjeta.label_tag }}{{ form.numero_tarjeta }}{{ form.numero_tarjeta.errors }}</div>
+                    <div class="fila">
+                        <div class="campo">{{ form.vencimiento.label_tag }}{{ form.vencimiento }}{{ form.vencimiento.errors }}</div>
+                        <div class="campo">{{ form.cvv.label_tag }}{{ form.cvv }}{{ form.cvv.errors }}</div>
+                    </div>
+                    <small>Demostración: se valida el formato y no se realiza ningún cobro ni se guarda la tarjeta.</small>
+                </div>
+                <div class="pago" data-metodo="yape">
+                    {# QR de Yape de la pastelería: el cliente lo escanea y luego registra la operación. #}
+                    <div class="yape">
+                        <img src="{% static 'img/yape-qr.svg' %}" alt="Código QR de Yape de {{ yape_titular }}" width="164" height="164">
+                        <div>
+                            <p class="yape-marca">Yape</p>
+                            <p><strong>{{ yape_titular }}</strong><br>{{ yape_numero }}</p>
+                            <p class="yape-monto">Monto: <strong>S/ {{ a_pagar|floatformat:'2u' }}</strong></p>
+                            <small>Escanea el código con tu app de Yape, paga el monto exacto y escribe abajo los datos de la operación. Si tienes un código de promoción, aplícalo antes de pagar: el monto se actualiza.</small>
+                        </div>
+                    </div>
+                    <div class="fila">
+                        <div class="campo">{{ form.celular.label_tag }}{{ form.celular }}{{ form.celular.errors }}</div>
+                        <div class="campo">{{ form.operacion.label_tag }}{{ form.operacion }}{{ form.operacion.errors }}<small>{{ form.operacion.help_text }}</small></div>
+                    </div>
+                </div>
+                <div class="pago" data-metodo="efectivo">
+                    <div class="campo">{{ form.paga_con.label_tag }}{{ form.paga_con }}{{ form.paga_con.errors }}</div>
+                </div>
+            </fieldset>
+            <fieldset>
+                <legend>3. Promoción e indicaciones</legend>
+                <div class="fila alinear-abajo">
+                    <div class="campo">{{ form.codigo_promocion.label_tag }}{{ form.codigo_promocion }}{{ form.codigo_promocion.errors }}</div>
+                    <button name="accion" value="aplicar" class="secundario" formnovalidate>Aplicar código</button>
+                </div>
+                <div class="campo">{{ form.observaciones.label_tag }}{{ form.observaciones }}{{ form.observaciones.errors }}</div>
+            </fieldset>
+            <button name="accion" value="confirmar">Confirmar pedido · S/ {{ a_pagar|floatformat:'2u' }}</button>
+        </form>
+        <aside class="panel resumen-pedido">
+            <h2>Resumen</h2>
+            <ul class="lista-simple">
+                {% for linea in lineas %}
+                    <li><span>{{ linea.cantidad }} × {{ linea.producto.nombre }}{% if linea.presentacion or linea.sabor or linea.dedicatoria %}<br><small>{% if linea.presentacion %}{{ linea.presentacion.nombre }}{% endif %}{% if linea.sabor %} · {{ linea.sabor }}{% endif %}{% if linea.dedicatoria %} · «{{ linea.dedicatoria }}»{% endif %}</small>{% endif %}</span><span class="importe">S/ {{ linea.subtotal|floatformat:'2u' }}</span></li>
+                {% endfor %}
+            </ul>
+            <dl class="totales">
+                <dt>Subtotal</dt><dd>S/ {{ total|floatformat:'2u' }}</dd>
+                {% if promocion %}<dt>Descuento {{ promocion.codigo }} ({{ promocion.descuento|floatformat:'-2' }} %)</dt><dd>− S/ {{ descuento|floatformat:'2u' }}</dd>{% endif %}
+                <dt><strong>Total a pagar</strong></dt><dd><strong>S/ {{ a_pagar|floatformat:'2u' }}</strong></dd>
+            </dl>
+            <small>Precios con IGV incluido. El stock se reserva al confirmar.</small>
+        </aside>
+    </div>
+    <script src="{% static 'js/tienda.js' %}" defer></script>
+{% endblock %}

@@ -1,0 +1,32 @@
+{# Autor: Emerson Flores Calsina. Promociones (tabla Promocion de la guía). #}
+{% extends "base.html" %}
+{% block title %}Promociones · Mistianos{% endblock %}
+{% block content %}
+    <div class="titulo">
+        <div>
+            <p class="eyebrow">ESPACIO DEL ADMINISTRADOR</p>
+            <h1>Promociones</h1>
+            <p>Códigos de descuento que el cliente escribe al pagar.</p>
+        </div>
+        <a class="boton" href="{% url 'tienda:promocion_nueva' %}">+ Nueva promoción</a>
+    </div>
+    <div class="tabla">
+        <table>
+            <thead><tr><th>Código</th><th>Nombre</th><th>Descuento</th><th>Vigencia</th><th>Estado</th><th>Acciones</th></tr></thead>
+            <tbody>
+                {% for p, vigente in filas %}
+                    <tr>
+                        <td><strong>{{ p.codigo }}</strong></td>
+                        <td>{{ p.nombre }}</td>
+                        <td>{{ p.descuento|floatformat:'-2' }} %</td>
+                        <td>{{ p.fecha_inicio|date:"d/m/Y" }} – {{ p.fecha_fin|date:"d/m/Y" }}</td>
+                        <td>{% if vigente %}<span class="estado estado-confirmado">Vigente</span>{% elif not p.activa %}Desactivada{% else %}Fuera de fecha{% endif %}</td>
+                        <td><a href="{% url 'tienda:promocion_editar' p.pk %}">Editar</a> · <a href="{% url 'tienda:promocion_eliminar' p.pk %}">Eliminar</a></td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="6">No hay promociones registradas. <a href="{% url 'tienda:promocion_nueva' %}">Crear la primera</a>.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

@@ -1,0 +1,18 @@
+{# Autor: Emerson Flores Calsina. CU07, paso 6: confirmación. #}
+{% extends "base.html" %}
+{% block content %}
+    <section class="panel">
+        <h1>Eliminar usuario</h1>
+        <p>
+            ¿Desea eliminar la cuenta <strong>{{ usuario.username }}</strong>?
+            Si solo desea impedir su acceso, desactívela al editarla.
+        </p>
+        <form method="post">
+            {% csrf_token %}
+            <div class="acciones">
+                <button>Confirmar eliminación</button>
+                <a href="{% url 'usuarios:lista' %}">Cancelar</a>
+            </div>
+        </form>
+    </section>
+{% endblock %}

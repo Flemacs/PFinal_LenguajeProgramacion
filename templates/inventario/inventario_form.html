@@ -1,0 +1,14 @@
+{# Autor: Emerson Flores Calsina. Proveedor y stock mínimo de un producto. #}
+{% extends "base.html" %}
+{% block content %}
+    <section class="panel">
+        <a href="{% url 'inventario:inventario' %}">← Volver al inventario</a>
+        <h1>{{ producto.nombre }}</h1>
+        <p>Stock actual: <strong>{{ producto.stock }}</strong> unidades. Para cambiarlo, registre un movimiento.</p>
+        <form method="post">
+            {% csrf_token %}
+            {% for field in form %}<div class="campo">{{ field.label_tag }}{{ field }}{{ field.errors }}{% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}</div>{% endfor %}
+            <div class="acciones"><button>Guardar</button><a href="{% url 'inventario:inventario' %}">Cancelar</a></div>
+        </form>
+    </section>
+{% endblock %}

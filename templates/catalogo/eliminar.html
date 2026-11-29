@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+<!-- Autor: Kevin Santiago Morales Zúñiga -->
+{% block content %}
+    <section class="panel">
+        <p class="eyebrow">CONFIRMACIÓN</p>
+        <h1>Eliminar producto</h1>
+        <p>
+            ¿Desea eliminar
+            <strong>{{ producto.nombre }}</strong>
+            (
+            {{ producto.codigo }}
+            )?
+        </p>
+        <p>Esta acción elimina el registro de la base de datos.</p>
+        <form method="post">
+            {% csrf_token %}
+            <div class="acciones">
+                <button>Confirmar eliminación</button>
+                <a href="{% url 'gestion' %}">Cancelar</a>
+            </div>
+        </form>
+    </section>
+{% endblock %}

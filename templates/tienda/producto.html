@@ -1,0 +1,115 @@
+{# Autor: Emerson Flores Calsina. Ficha del producto: tamaños con precio, sabores, dedicatoria y compra. #}
+{% extends "base.html" %}
+{% load static catalogo_imagenes %}
+{% block title %}{{ producto.nombre }} · Mistianos{% endblock %}
+{% block content %}
+    {% imagen_producto producto as imagen %}
+    <nav class="migas" aria-label="Ruta">
+        <a href="{% url 'inicio' %}">Inicio</a> / <a href="{% url 'tienda:tienda' %}">Catálogo</a> /
+        <a href="{% url 'tienda:tienda' %}?categoria={{ producto.categoria_id }}">{{ producto.categoria.nombre }}</a> /
+        <span aria-current="page">{{ producto.nombre }}</span>
+    </nav>
+    <div class="ficha-producto">
+        <figure class="ficha-foto">
+            <img src="{% static imagen.ruta %}" alt="{{ imagen.alt }}" width="720" height="720" decoding="async">
+            <span class="sello {% if producto.stock %}sello-ok{% else %}sello-agotado{% endif %}">{% if producto.stock %}Disponible{% else %}Agotado{% endif %}</span>
+        </figure>
+        <div class="ficha-texto">
+            <p class="eyebrow">{% if ficha.etiqueta %}{{ ficha.etiqueta|upper }}{% else %}{{ producto.categoria.nombre|upper }}{% endif %}</p>
+            <h1>{{ producto.nombre }}</h1>
+            <p class="hero-descripcion">{{ producto.descripcion|default:'Una propuesta dulce para compartir.' }}</p>
+
+            <form method="post" action="{% url 'tienda:carrito_agregar' %}" id="form-producto">
+                {% csrf_token %}
+                <input type="hidden" name="producto" value="{{ producto.pk }}">
+                <input type="hidden" name="siguiente" value="{{ request.get_full_path }}">
+                {% if presentaciones %}
+                    <fieldset class="tamanos">
+                        <legend>Elige el tamaño</legend>
+                        <div class="opciones-tarjeta">
+                            {% for p in presentaciones %}
+                                <label class="opcion-tarjeta">
+                                    <input type="radio" name="presentacion" value="{{ p.pk }}" {% if forloop.first %}checked{% endif %} required>
+                                    <span class="opcion-nombre">{{ p.nombre }}</span>
+                                    {% if p.porciones %}<small>{{ p.porciones }}</small>{% endif %}
+                                    <span class="opcion-precio">S/ {{ p.precio|floatformat:'2u' }}</span>
+                                </label>
+                            {% endfor %}
+                        </div>
+                    </fieldset>
+                {% endif %}
+                {% if sabores %}
+                    <fieldset>
+                        <legend>Sabor o relleno</legend>
+                        <div class="chips">
+                            {% for s in sabores %}
+                                <label class="chip"><input type="radio" name="sabor" value="{{ s.nombre }}" {% if forloop.first %}checked{% endif %}> {{ s.nombre }}</label>
+                            {% endfor %}
+                        </div>
+                    </fieldset>
+                {% endif %}
+                {% if producto.categoria.nombre == "Tortas" %}
+                    <div class="campo">
+                        <label for="dedicatoria">Dedicatoria (opcional, sin costo)</label>
+                        <input id="dedicatoria" name="dedicatoria" maxlength="60" placeholder="Ej.: ¡Feliz cumpleaños, Ana!">
+                    </div>
+                {% endif %}
+
+                <div class="precio-grande" aria-live="polite">
+                    <strong id="precio-actual">S/ {% if presentaciones %}{{ presentaciones.0.precio|floatformat:'2u' }}{% else %}{{ producto.precio|floatformat:'2u' }}{% endif %}</strong>
+                    <span id="precio-detalle">{% if presentaciones %}{{ presentaciones.0.nombre }}{% if presentaciones.0.porciones %} ({{ presentaciones.0.porciones }}){% endif %}{% else %}por unidad{% endif %}</span>
+                </div>
+
+                {% if producto.stock %}
+                    <div class="compra compra-ficha">
+                        <label class="solo-lectores" for="cantidad">Cantidad</label>
+                        <div class="cantidad">
+                            <button type="button" class="paso" data-paso="-1" aria-label="Quitar una unidad">−</button>
+                            <input id="cantidad" name="cantidad" type="number" value="1" min="1" max="{{ producto.stock|stringformat:'d' }}">
+                            <button type="button" class="paso" data-paso="1" aria-label="Agregar una unidad">+</button>
+                        </div>
+                        <button name="comprar" value="1">Comprar ahora</button>
+                        <button class="secundario">Agregar al carrito</button>
+                    </div>
+                    <small>{{ producto.stock }} disponibles hoy.</small>
+                {% else %}
+                    <p class="aviso">Este producto se agotó por hoy. <a href="{% url 'tienda:personalizadas' %}">Pídelo por encargo</a> o elige uno similar abajo.</p>
+                {% endif %}
+            </form>
+            {{ precios|json_script:"precios-tamanos" }}
+
+            <div class="acciones compartir">
+                <button type="button" class="enlace" id="copiar-enlace">Copiar enlace</button>
+                <a href="https://wa.me/?text={{ request.build_absolute_uri|urlencode }}" target="_blank" rel="noopener">Compartir por WhatsApp</a>
+            </div>
+
+            {% if ficha.ingredientes or ficha.alergenos or ficha.anticipacion %}
+                <dl class="ficha">
+                    {% if ficha.ingredientes %}<dt>Ingredientes</dt><dd>{{ ficha.ingredientes }}</dd>{% endif %}
+                    {% if ficha.alergenos %}<dt>Alérgenos</dt><dd>{{ ficha.alergenos }}</dd>{% endif %}
+                    {% if ficha.anticipacion %}<dt>Anticipación</dt><dd>Pídelo con {{ ficha.anticipacion }} horas de anticipación.</dd>{% endif %}
+                </dl>
+            {% endif %}
+            <aside class="importante">
+                <strong>Importante</strong>
+                <p>El pedido se confirma cuando lo revisa nuestro equipo; recibirás un aviso en tu cuenta. Las imágenes son referenciales y la decoración puede variar ligeramente.</p>
+            </aside>
+        </div>
+    </div>
+
+    {% if relacionados %}
+        <section class="espacio-grande">
+            <div class="titulo">
+                <div>
+                    <p class="eyebrow">TAMBIÉN TE PUEDE GUSTAR</p>
+                    <h2>Más de {{ producto.categoria.nombre|lower }}</h2>
+                </div>
+                <a href="{% url 'tienda:tienda' %}?categoria={{ producto.categoria_id }}">Ver todos →</a>
+            </div>
+            <div class="tarjetas">
+                {% for producto in relacionados %}{% include "tienda/tarjeta_compra.html" with modo="tienda" %}{% endfor %}
+            </div>
+        </section>
+    {% endif %}
+    <script src="{% static 'js/tienda.js' %}" defer></script>
+{% endblock %}

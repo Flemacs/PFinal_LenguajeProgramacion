@@ -1,0 +1,72 @@
+{# Autor: Emerson Flores Calsina. CU02 Actualizar estado del pedido: seguimiento, historial y boleta. #}
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Pedido {{ pedido.pk }} · Mistianos{% endblock %}
+{% block content %}
+    <a href="{% url 'tienda:mis_pedidos' %}">← Mis pedidos</a>
+    <div class="titulo">
+        <div>
+            <p class="eyebrow">PEDIDO N.º {{ pedido.pk }} · {{ pedido.fecha|date:"d/m/Y H:i" }}</p>
+            <h1>Estado: <span id="estado-actual" class="estado estado-{{ pedido.estado }}">{{ pedido.get_estado_display }}</span></h1>
+            {% if info and activo %}
+                <p>Tiempo estimado de {% if info.tipo_entrega == "recojo" %}preparación{% else %}entrega{% endif %}: <strong>{{ info.tiempo_estimado }} minutos</strong>.</p>
+            {% endif %}
+        </div>
+        <div class="acciones">
+            <a class="boton" href="{% url 'tienda:boleta' pedido.pk %}">Ver boleta</a>
+            <form method="post" action="{% url 'tienda:pedido_repetir' pedido.pk %}" class="en-linea">
+                {% csrf_token %}<button class="secundario">Repetir pedido</button>
+            </form>
+        </div>
+    </div>
+    <div class="dos-columnas">
+        <section>
+            <h2>Seguimiento</h2>
+            <ol class="linea-tiempo" id="historial" data-url="{% url 'tienda:pedido_estado' pedido.pk %}" data-firma="{{ historial|length }}|{{ entrega.estado|default:'' }}" data-activo="{{ activo|yesno:'1,0' }}">
+                {% for h in historial %}
+                    <li><strong>{{ h.actual_display }}</strong><small>{{ h.fecha|date:"d/m/Y H:i" }}</small></li>
+                {% endfor %}
+            </ol>
+            {% if entrega %}
+                <h3>Entrega a domicilio</h3>
+                <dl class="ficha">
+                    <dt>Estado de la entrega</dt><dd>{{ entrega.get_estado_display }}</dd>
+                    <dt>Repartidor</dt><dd>{{ entrega.nombre_repartidor }}</dd>
+                    <dt>Vehículo</dt><dd>{{ entrega.placa_vehiculo|default:'—' }}</dd>
+                    {% if entrega.fecha_salida %}<dt>Salida</dt><dd>{{ entrega.fecha_salida|date:"H:i" }}</dd>{% endif %}
+                    {% if entrega.fecha_llegada %}<dt>Llegada</dt><dd>{{ entrega.fecha_llegada|date:"d/m/Y H:i" }}</dd>{% endif %}
+                </dl>
+            {% endif %}
+            {% if activo %}<p class="nota" id="aviso-vivo">Esta página se actualiza sola cuando cambia el estado.</p>{% endif %}
+            {% if puede_cancelar %}
+                <form method="post" action="{% url 'tienda:pedido_cancelar' pedido.pk %}">
+                    {% csrf_token %}
+                    <button class="peligro">Cancelar pedido</button>
+                    <small>Puedes cancelar mientras el pedido siga pendiente.</small>
+                </form>
+            {% endif %}
+        </section>
+        <aside class="panel resumen-pedido">
+            <h2>Detalle</h2>
+            <ul class="lista-simple">
+                {% for linea in boleta.lineas %}
+                    <li><span>{{ linea.cantidad }} × {{ linea.producto.nombre }}{% if linea.opcion %}<br><small>{{ linea.opcion.resumen }}</small>{% endif %}</span><span class="importe">S/ {{ linea.subtotal|floatformat:'2u' }}</span></li>
+                {% endfor %}
+            </ul>
+            <dl class="totales">
+                {% if boleta.descuento %}<dt>Descuento{% if info.promocion %} {{ info.promocion.codigo }}{% endif %}</dt><dd>− S/ {{ boleta.descuento|floatformat:'2u' }}</dd>{% endif %}
+                <dt><strong>Total pagado</strong></dt><dd><strong>S/ {{ boleta.total|floatformat:'2u' }}</strong></dd>
+            </dl>
+            {% if info %}
+                <dl class="ficha">
+                    <dt>Entrega</dt><dd>{{ info.get_tipo_entrega_display }}</dd>
+                    {% if info.direccion_entrega %}<dt>Dirección</dt><dd>{{ info.direccion_entrega }}{% if info.distrito %}, {{ info.distrito }}{% endif %}</dd>{% endif %}
+                    <dt>Pago</dt><dd>{{ info.referencia_pago|default:info.get_metodo_pago_display }}</dd>
+                    {% if info.vuelto %}<dt>Vuelto</dt><dd>S/ {{ info.vuelto|floatformat:'2u' }}</dd>{% endif %}
+                </dl>
+            {% endif %}
+            {% if pedido.observaciones %}<p><small>{{ pedido.observaciones }}</small></p>{% endif %}
+        </aside>
+    </div>
+    <script src="{% static 'js/seguimiento.js' %}" defer></script>
+{% endblock %}

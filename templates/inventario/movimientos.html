@@ -1,0 +1,46 @@
+{# Autor: Emerson Flores Calsina. Historial de inventario (tabla HistorialInventario). #}
+{% extends "base.html" %}
+{% block title %}Movimientos de inventario · Mistianos{% endblock %}
+{% block content %}
+    <a href="{% url 'inventario:inventario' %}">← Inventario</a>
+    <h1>Historial de movimientos</h1>
+    <form method="get" class="filtros">
+        <div>
+            <label for="producto">Producto</label>
+            <select id="producto" name="producto">
+                <option value="">Todos</option>
+                {% for p in productos %}<option value="{{ p.pk }}" {% if producto == p.pk|stringformat:'d' %}selected{% endif %}>{{ p.nombre }}</option>{% endfor %}
+            </select>
+        </div>
+        <div>
+            <label for="tipo">Tipo</label>
+            <select id="tipo" name="tipo">
+                <option value="">Todos</option>
+                {% for valor, texto in tipos %}<option value="{{ valor }}" {% if tipo == valor %}selected{% endif %}>{{ texto }}</option>{% endfor %}
+            </select>
+        </div>
+        <button>Filtrar</button>
+        <a href="{% url 'inventario:movimientos' %}">Limpiar</a>
+    </form>
+    <div class="tabla espacio-arriba">
+        <table>
+            <thead><tr><th>Fecha</th><th>Producto</th><th>Tipo</th><th>Cambio</th><th>Stock resultante</th><th>Motivo</th><th>Usuario</th></tr></thead>
+            <tbody>
+                {% for m in page_obj %}
+                    <tr>
+                        <td>{{ m.fecha|date:"d/m/Y H:i" }}</td>
+                        <td>{{ m.producto.nombre }}</td>
+                        <td>{{ m.get_tipo_display }}</td>
+                        <td class="{% if m.cantidad > 0 %}positivo{% else %}negativo{% endif %}">{% if m.cantidad > 0 %}+{% endif %}{{ m.cantidad }}</td>
+                        <td>{{ m.stock_resultante }}</td>
+                        <td>{% if m.pedido_id %}<a href="{% url 'pedido_detalle' m.pedido_id %}">{{ m.motivo }}</a>{% else %}{{ m.motivo|default:'—' }}{% endif %}</td>
+                        <td>{{ m.usuario|default:'Sistema' }}</td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="7">No hay movimientos registrados con esos filtros.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% include "pedidos/paginacion.html" %}
+{% endblock %}

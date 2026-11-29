@@ -1,0 +1,37 @@
+{% load static catalogo_imagenes %}
+<!-- Autor: Kevin Santiago Morales Zúñiga -->
+{% imagen_producto producto as imagen %}
+<article class="tarjeta">
+    <div class="miniatura">
+        <img src="{% static imagen.ruta %}"
+             alt="{{ imagen.alt }}"
+             width="720"
+             height="540"
+             loading="lazy"
+             decoding="async">
+        {% if not producto.stock %}<span class="estado-foto">Sin stock</span>{% endif %}
+    </div>
+    <div class="contenido">
+        <p class="eyebrow">{{ producto.categoria.nombre }}</p>
+        <h3>{{ producto.nombre }}</h3>
+        <p>{{ producto.descripcion|default:'Una propuesta dulce para compartir.' }}</p>
+        <div class="precio">
+            <strong>
+                S/
+                {{ producto.precio|floatformat:'2u' }}
+            </strong>
+            <span class="etiqueta">
+                {% if producto.stock %}
+                    {{ producto.stock }}
+                    disponibles
+                {% else %}
+                    Sin stock
+                {% endif %}
+            </span>
+        </div>
+        <small>
+            Código
+            {{ producto.codigo }}
+        </small>
+    </div>
+</article>

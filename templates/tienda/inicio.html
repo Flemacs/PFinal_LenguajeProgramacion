@@ -1,0 +1,166 @@
+{# Autor: Emerson Flores Calsina. Página principal en formato landing (guía 4.6.1.3), con el estilo original del sitio. #}
+{% extends "base.html" %}
+{% load static catalogo_imagenes %}
+{% block title %}Mistianos · Pastelería fina en Arequipa{% endblock %}
+{% block content %}
+<div class="landing">
+
+    {# 1. Portada: mismo diseño que el inicio original, ahora con la compra en línea. #}
+    <section class="hero">
+        <div class="hero-texto">
+            <p class="eyebrow">UN MOMENTO PARA LO DULCE</p>
+            <h1>
+                Pequeños detalles.
+                <br>
+                Grandes momentos.
+            </h1>
+            <p class="hero-descripcion">Tortas para compartir, postres para disfrutar y pequeños bocados para acompañar tus momentos. Pídelos en línea y recíbelos en casa.</p>
+            <div class="acciones">
+                <a class="boton" href="{% url 'tienda:tienda' %}">Pedir en línea →</a>
+                <a href="{% url 'tienda:personalizadas' %}">Diseña tu torta</a>
+            </div>
+            <p class="nota">Demostración académica · Productos y precios ficticios.</p>
+        </div>
+        <figure class="hero-foto">
+            <img src="{% static 'img/pasteleria/portada-pasteleria.jpg' %}"
+                 alt="Torta de chocolate, alfajores y cheesecakes sobre una mesa de pastelería"
+                 width="960" height="960" fetchpriority="high" decoding="async">
+            <figcaption>Tortas, postres y pequeños antojos.</figcaption>
+        </figure>
+    </section>
+
+    {# 2. Lo que necesita saber quien va a pedir. #}
+    <section class="servicio" aria-label="Cómo te atendemos">
+        <div>
+            <strong>Delivery el mismo día</strong>
+            <p>
+                {% if entrega_promedio %}Nuestras entregas llegan en {{ entrega_promedio }} minutos en promedio{% else %}Llega en 45 a 60 minutos{% endif %},
+                a {{ distritos|length }} distritos de Arequipa.
+            </p>
+        </div>
+        <div>
+            <strong>Recojo en tienda</strong>
+            <p>Tu pedido listo en 30 minutos, sin costo adicional.</p>
+        </div>
+        <div>
+            <strong>Pago a tu manera</strong>
+            <p>Yape con QR, tarjeta de crédito o débito, o efectivo contra entrega.</p>
+        </div>
+    </section>
+
+    {# 3. Lo más pedido, con compra directa. #}
+    <section>
+        <div class="titulo">
+            <div>
+                <p class="eyebrow">LO MÁS PEDIDO</p>
+                <h2>Favoritos de nuestros clientes</h2>
+            </div>
+            <a href="{% url 'tienda:tienda' %}">Ver toda la tienda →</a>
+        </div>
+        <div class="tarjetas">
+            {% for producto in destacados %}
+                {% include "tienda/tarjeta_compra.html" with modo="productos" %}
+            {% empty %}
+                <p class="vacio">El catálogo aún no tiene productos disponibles.</p>
+            {% endfor %}
+        </div>
+    </section>
+
+    {# 4. Categorías. #}
+    {% if categorias %}
+        <section>
+            <div class="titulo">
+                <div>
+                    <p class="eyebrow">NUESTRA CARTA</p>
+                    <h2>Elige por categoría</h2>
+                </div>
+            </div>
+            <div class="categorias-landing">
+                {% for c in categorias %}
+                    {% imagen_producto c.muestra as imagen %}
+                    <a class="categoria-landing" href="{% url 'tienda:tienda' %}?categoria={{ c.categoria.pk }}">
+                        <img src="{% static imagen.ruta %}" alt="" width="720" height="540" loading="lazy" decoding="async">
+                        <span>
+                            <strong>{{ c.categoria.nombre }}</strong>
+                            <small>{{ c.cantidad }} producto{{ c.cantidad|pluralize }}</small>
+                        </span>
+                    </a>
+                {% endfor %}
+            </div>
+        </section>
+    {% endif %}
+
+    {# 5. Cómo pedir: tres pasos en orden. #}
+    <section>
+        <div class="titulo">
+            <div>
+                <p class="eyebrow">ASÍ DE FÁCIL</p>
+                <h2>Cómo hacer tu pedido</h2>
+            </div>
+        </div>
+        <ol class="pasos">
+            <li>
+                <h3>Elige tus productos</h3>
+                <p>Agrégalos al carrito desde la tienda y ajusta las cantidades cuando quieras.</p>
+            </li>
+            <li>
+                <h3>Paga en línea</h3>
+                <p>Indica si prefieres delivery o recojo y paga con el método que te acomode.</p>
+            </li>
+            <li>
+                <h3>Sigue tu pedido</h3>
+                <p>Ve cada cambio de estado en Mis pedidos y descarga tu boleta cuando la necesites.</p>
+            </li>
+        </ol>
+    </section>
+
+    {# 6. Promoción vigente (se muestra solo si existe). #}
+    {% if promocion %}
+        <section class="promo">
+            <div>
+                <p class="eyebrow">PROMOCIÓN VIGENTE</p>
+                <h2>{{ promocion.nombre }}</h2>
+                <p>
+                    {{ promocion.descuento|floatformat:'-2' }} % de descuento con el código
+                    <span class="codigo">{{ promocion.codigo }}</span>
+                    hasta el {{ promocion.fecha_fin|date:"j \d\e F \d\e Y" }}.
+                </p>
+            </div>
+            {% if user.is_authenticated %}
+                <a class="boton" href="{% url 'tienda:tienda' %}">Usar mi descuento</a>
+            {% else %}
+                <a class="boton" href="{% url 'usuarios:registro' %}">Crear mi cuenta</a>
+            {% endif %}
+        </section>
+    {% endif %}
+
+    {# 7. Zona de reparto y nosotros. #}
+    <section class="dos-bloques">
+        <div>
+            <p class="eyebrow">ZONA DE REPARTO</p>
+            <h2>Llegamos a tu distrito</h2>
+            <ul class="distritos">
+                {% for d in distritos %}<li>{{ d.nombre }}</li>{% endfor %}
+            </ul>
+            <p class="nota">¿Tu distrito no aparece? Elige recojo en tienda o <a href="{% url 'tienda:contacto' %}">escríbenos</a>.</p>
+        </div>
+        <div>
+            <p class="eyebrow">SOBRE NOSOTROS</p>
+            <h2>Repostería hecha a mano</h2>
+            <p>Combinamos recetas de casa con ingredientes frescos para preparar cada torta, postre y bocadito el mismo día en que lo pides.</p>
+            <a href="{% url 'tienda:nosotros' %}">Conoce nuestra historia →</a>
+        </div>
+    </section>
+
+    {# 8. Cierre con la acción principal. #}
+    <section class="cierre">
+        <h2>¿Tienes una celebración cerca?</h2>
+        <p>Diseña una torta a medida con precio estimado al instante, o pide hoy algo del catálogo y recíbelo en casa.</p>
+        <div class="acciones">
+            <a class="boton" href="{% url 'tienda:personalizadas' %}">Diseñar mi torta →</a>
+            <a href="{% url 'tienda:tienda' %}">Ver el catálogo</a>
+        </div>
+    </section>
+</div>
+<script src="{% static 'js/tienda.js' %}" defer></script>
+{% endblock %}

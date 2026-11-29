@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+<!-- Autor: Kevin Santiago Morales Zúñiga -->
+{% block content %}
+    <a href="{% url 'pedidos' %}">← Volver a pedidos</a>
+    <div class="titulo">
+        <div>
+            <p class="eyebrow">{{ pedido.get_estado_display }}</p>
+            <h1>
+                Pedido #
+                {{ pedido.pk }}
+            </h1>
+            <p>
+                {{ pedido.cliente }}
+                ·
+                {{ pedido.fecha|date:'d/m/Y H:i' }}
+            </p>
+        </div>
+        <strong>
+            Total: S/
+            {{ pedido.total|floatformat:'2u' }}
+        </strong>
+    </div>
+    <p>
+        Registrado por:
+        {{ pedido.creado_por|default:'Cuenta eliminada' }}
+    </p>
+    <p><strong>Observaciones:</strong> {{ pedido.observaciones|default:'Sin observaciones adicionales.' }}</p>
+    <div class="tabla">
+        <table>
+            <thead>
+                <tr>
+                    <th>Producto</th>
+                    <th>Cantidad</th>
+                    <th>Precio registrado</th>
+                    <th>Subtotal</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for detalle in pedido.detalles.all %}
+                    <tr>
+                        <td>{{ detalle.producto }}</td>
+                        <td>{{ detalle.cantidad }}</td>
+                        <td>
+                            S/
+                            {{ detalle.precio_unitario|floatformat:'2u' }}
+                        </td>
+                        <td>
+                            S/
+                            {{ detalle.subtotal|floatformat:'2u' }}
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="4">Este pedido no tiene detalles registrados.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% if puede_cambiar %}
+        <section class="panel">
+            <h2>Actualizar estado</h2>
+            <p>Cancelar repone las unidades una sola vez. Entregado y cancelado son estados finales.</p>
+            <form method="post">
+                {% csrf_token %}
+                {{ form.non_field_errors }}
+                <div class="campo">
+                    {{ form.estado.label_tag }}
+                    {{ form.estado }}
+                    {{ form.estado.errors }}
+                </div>
+                <button>Confirmar cambio de estado</button>
+            </form>
+        </section>
+    {% else %}
+        <p class="mensaje">Este pedido ha finalizado. Se conserva su historial.</p>
+    {% endif %}
+{% endblock %}

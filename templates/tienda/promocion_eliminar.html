@@ -1,0 +1,12 @@
+{# Autor: Emerson Flores Calsina. Confirmación de eliminación de una promoción. #}
+{% extends "base.html" %}
+{% block content %}
+    <section class="panel">
+        <h1>Eliminar promoción</h1>
+        <p>¿Desea eliminar <strong>{{ promocion.codigo }}</strong>? Los pedidos que ya la usaron conservan su descuento.</p>
+        <form method="post">
+            {% csrf_token %}
+            <div class="acciones"><button>Confirmar eliminación</button><a href="{% url 'tienda:promociones' %}">Cancelar</a></div>
+        </form>
+    </section>
+{% endblock %}

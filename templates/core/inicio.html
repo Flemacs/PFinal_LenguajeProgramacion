@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% load static %}
+<!-- Autor: Kevin Santiago Morales Zúñiga -->
+{% block content %}
+    <section class="hero">
+        <div class="hero-texto">
+            <p class="eyebrow">UN MOMENTO PARA LO DULCE</p>
+            <h1>
+                Pequeños detalles.
+                <br>
+                Grandes momentos.
+            </h1>
+            <p class="hero-descripcion">Tortas para compartir, postres para disfrutar y pequeños bocados para acompañar tus momentos.</p>
+            <a class="boton" href="{% url 'catalogo' %}">Explorar el catálogo →</a>
+            <p class="nota">Demostración académica · Productos y precios ficticios.</p>
+        </div>
+        <figure class="hero-foto">
+            <img src="{% static 'img/pasteleria/portada-pasteleria.jpg' %}"
+                 alt="Torta de chocolate, alfajores y cheesecakes sobre una mesa de pastelería"
+                 width="960"
+                 height="960"
+                 fetchpriority="high"
+                 decoding="async">
+            <figcaption>Tortas, postres y pequeños antojos.</figcaption>
+        </figure>
+    </section>
+    <section>
+        <div class="titulo">
+            <div>
+                <p class="eyebrow">NUESTRA SELECCIÓN</p>
+                <h2>Un dulce comienzo</h2>
+            </div>
+            <a href="{% url 'catalogo' %}">Ver todo el catálogo →</a>
+        </div>
+        <div class="tarjetas">
+            {% for producto in productos %}
+                {% include "catalogo/tarjeta.html" %}
+            {% empty %}
+                <p class="vacio">El catálogo aún no tiene productos activos.</p>
+            {% endfor %}
+        </div>
+        <p class="nota nota-imagenes">Imágenes ilustrativas de nuestra selección académica.</p>
+    </section>
+{% endblock %}

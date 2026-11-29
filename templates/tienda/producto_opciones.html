@@ -1,0 +1,37 @@
+{# Autor: Emerson Flores Calsina. Gestión de la ficha, tamaños con precio y sabores de un producto. #}
+{% extends "base.html" %}
+{% block title %}Opciones de {{ producto.nombre }} · Mistianos{% endblock %}
+{% block content %}
+    <a href="{% url 'inventario:inventario' %}">← Inventario</a>
+    <h1>{{ producto.nombre }}</h1>
+    <p>Precio base del catálogo: S/ {{ producto.precio|floatformat:'2u' }}. Si agregas tamaños, el cliente elige uno y paga el precio de ese tamaño.</p>
+    <form method="post" class="dos-columnas">
+        {% csrf_token %}
+        <div class="panel">
+            <h2>Tamaños y precios</h2>
+            {{ tamanos.management_form }}{{ tamanos.non_form_errors }}
+            <table class="tabla-form">
+                <thead><tr><th>Nombre</th><th>Porciones</th><th>Precio (S/)</th><th>Orden</th><th>Quitar</th></tr></thead>
+                <tbody>
+                    {% for f in tamanos %}
+                        <tr>
+                            <td>{{ f.id }}{{ f.nombre }}{{ f.nombre.errors }}</td>
+                            <td>{{ f.porciones }}</td>
+                            <td>{{ f.precio }}{{ f.precio.errors }}</td>
+                            <td>{{ f.orden }}</td>
+                            <td>{{ f.DELETE }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            <h2>Sabores o rellenos</h2>
+            {{ sabores.management_form }}{{ sabores.non_form_errors }}
+            {% for f in sabores %}<div class="fila alinear-abajo">{{ f.id }}<div class="campo">{{ f.nombre }}{{ f.nombre.errors }}</div><label class="casilla">{{ f.DELETE }} Quitar</label></div>{% endfor %}
+        </div>
+        <div class="panel">
+            <h2>Ficha</h2>
+            {% for field in form %}<div class="campo">{{ field.label_tag }}{{ field }}{{ field.errors }}{% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}</div>{% endfor %}
+            <div class="acciones"><button>Guardar opciones</button><a href="{% url 'tienda:producto' producto.pk %}">Ver en la tienda</a></div>
+        </div>
+    </form>
+{% endblock %}

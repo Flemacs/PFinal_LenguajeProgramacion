@@ -1,0 +1,24 @@
+{# Autor: Emerson Flores Calsina. CU08, paso 3: asignar o reprogramar una entrega. #}
+{% extends "base.html" %}
+{% block content %}
+    <section class="panel">
+        <a href="{% url 'entregas:panel' %}">← Volver a entregas</a>
+        <h1>{% if entrega %}Reprogramar{% else %}Asignar{% endif %} entrega · pedido {{ pedido.pk }}</h1>
+        <dl class="ficha">
+            <dt>Cliente</dt><dd>{{ pedido.cliente }} · {{ pedido.cliente.telefono }}</dd>
+            {% if info %}<dt>Dirección</dt><dd>{{ info.direccion_entrega }}{% if info.distrito %}, {{ info.distrito }}{% endif %}</dd>{% endif %}
+            <dt>Total</dt><dd>S/ {{ pedido.total|floatformat:'2u' }}</dd>
+            {% if entrega %}<dt>Incidencia anterior</dt><dd>{{ entrega.incidencia|default:'—' }} (intento {{ entrega.intentos }})</dd>{% endif %}
+        </dl>
+        {% if hay_disponibles %}
+            <form method="post">
+                {% csrf_token %}
+                {{ form.non_field_errors }}
+                {% for field in form %}<div class="campo">{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endfor %}
+                <div class="acciones"><button>Asignar repartidor</button><a href="{% url 'entregas:panel' %}">Dejar en espera</a></div>
+            </form>
+        {% else %}
+            <div class="aviso">No hay repartidores disponibles ahora. El pedido queda en espera; vuelva cuando uno termine su entrega{% if user.is_superuser or rol_actual == "Administrador" %} o <a href="{% url 'usuarios:nuevo' %}">registre un repartidor</a>{% endif %}.</div>
+        {% endif %}
+    </section>
+{% endblock %}

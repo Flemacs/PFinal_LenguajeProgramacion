@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+<!-- Autor: Kevin Santiago Morales Zúñiga -->
+{% block content %}
+    <div class="titulo">
+        <div>
+            <p class="eyebrow">ESPACIO DEL PERSONAL</p>
+            <h1>Clientes</h1>
+            <p>Datos de contacto para registrar pedidos.</p>
+        </div>
+        <a class="boton" href="{% url 'cliente_nuevo' %}">+ Nuevo cliente</a>
+    </div>
+    <form method="get" class="filtros">
+        <div>
+            <label for="q">Buscar por nombre, apellido o teléfono</label>
+            <input id="q" name="q" value="{{ q }}">
+        </div>
+        <button>Buscar</button>
+        <a href="{% url 'clientes' %}">Limpiar</a>
+    </form>
+    <div class="tabla">
+        <table>
+            <thead>
+                <tr>
+                    <th>Cliente</th>
+                    <th>Teléfono</th>
+                    <th>Correo</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for cliente in page_obj %}
+                    <tr>
+                        <td>{{ cliente }}</td>
+                        <td>{{ cliente.telefono }}</td>
+                        <td>{{ cliente.correo|default:'Sin correo' }}</td>
+                        <td>
+                            <a href="{% url 'cliente_editar' cliente.pk %}">Editar</a>
+                            ·
+                            <a href="{% url 'cliente_eliminar' cliente.pk %}">Eliminar</a>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="4">
+                            {% if q %}
+                                No hay clientes que coincidan con la búsqueda. <a href="{% url 'clientes' %}">Ver todos los clientes</a>.
+                            {% else %}
+                                Aún no hay clientes registrados. <a href="{% url 'cliente_nuevo' %}">Registrar el primer cliente</a>.
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% include "pedidos/paginacion.html" %}
+{% endblock %}

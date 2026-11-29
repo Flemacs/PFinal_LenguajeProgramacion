@@ -1,0 +1,68 @@
+{# Autor: Kevin Santiago Morales Zúñiga. Colaborador: Juan Velasquez. #}
+{% extends "base.html" %}
+{% block content %}
+    <div class="titulo">
+        <div>
+            <p class="eyebrow">ESPACIO DEL PERSONAL</p>
+            <h1>Pedidos</h1>
+            <p>Registro, seguimiento y precio histórico.</p>
+        </div>
+        <a class="boton" href="{% url 'pedido_nuevo' %}">+ Nuevo pedido</a>
+    </div>
+    <form method="get" class="filtros">
+        <div>
+            <label for="estado">Estado</label>
+            <select id="estado" name="estado">
+                <option value="">Todos los estados</option>
+                {% for valor,texto in estados %}
+                    <option value="{{ valor }}" {% if estado == valor %}selected{% endif %}>{{ texto }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <button>Filtrar</button>
+        <a href="{% url 'pedidos_exportar' %}{% if estado %}?estado={{ estado }}{% endif %}">Exportar CSV</a>
+    </form>
+    <div class="tabla">
+        <table>
+            <thead>
+                <tr>
+                    <th>Pedido</th>
+                    <th>Cliente</th>
+                    <th>Fecha</th>
+                    <th>Estado</th>
+                    <th>Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for pedido in page_obj %}
+                    <tr>
+                        <td>
+                            <a href="{% url 'pedido_detalle' pedido.pk %}">
+                                #
+                                {{ pedido.pk }}
+                            </a>
+                        </td>
+                        <td>{{ pedido.cliente }}</td>
+                        <td>{{ pedido.fecha|date:'d/m/Y H:i' }}</td>
+                        <td>{{ pedido.get_estado_display }}</td>
+                        <td>
+                            S/
+                            {{ pedido.total|floatformat:'2u' }}
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="5">
+                            {% if estado %}
+                                No hay pedidos con ese estado. <a href="{% url 'pedidos' %}">Ver todos los pedidos</a>.
+                            {% else %}
+                                Aún no hay pedidos registrados. <a href="{% url 'pedido_nuevo' %}">Registrar el primer pedido</a>.
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% include "pedidos/paginacion.html" %}
+{% endblock %}

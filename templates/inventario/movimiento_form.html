@@ -1,0 +1,15 @@
+{# Autor: Emerson Flores Calsina. CU05, pasos 9-12: registrar movimiento de stock. #}
+{% extends "base.html" %}
+{% block content %}
+    <section class="panel">
+        <a href="{% url 'inventario:inventario' %}">← Volver al inventario</a>
+        <h1>Registrar movimiento</h1>
+        <p>Entrada suma unidades, salida las resta y ajuste reemplaza el stock por el conteo físico.</p>
+        <form method="post">
+            {% csrf_token %}
+            {{ form.non_field_errors }}
+            {% for field in form %}<div class="campo">{{ field.label_tag }}{{ field }}{{ field.errors }}{% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}</div>{% endfor %}
+            <div class="acciones"><button>Registrar</button><a href="{% url 'inventario:inventario' %}">Cancelar</a></div>
+        </form>
+    </section>
+{% endblock %}

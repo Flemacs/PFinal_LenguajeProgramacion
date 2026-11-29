@@ -1,0 +1,136 @@
+{# Autor: Emerson Flores Calsina. Tortas personalizadas: proceso, galería de ideas y diseño con precio estimado. #}
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Tortas personalizadas · Mistianos{% endblock %}
+{% block content %}
+<div class="landing">
+    <section class="hero">
+        <div class="hero-texto">
+            <p class="eyebrow">ALTA PASTELERÍA A MEDIDA</p>
+            <h1>Tortas diseñadas para contar tu historia.</h1>
+            <p class="hero-descripcion">Elige el tamaño, el bizcocho, el relleno y la decoración. Te mostramos un precio estimado al instante y nuestro equipo te envía la cotización final.</p>
+            <div class="acciones">
+                <a class="boton" href="#disena">Diseña tu torta →</a>
+                <a href="#ideas">Ver ideas</a>
+            </div>
+        </div>
+        <figure class="hero-foto">
+            <img src="{% static 'img/pasteleria/torta-vainilla.jpg' %}" alt="Torta de vainilla decorada con crema" width="960" height="960" decoding="async">
+            <figcaption>Cada torta se prepara a mano para tu fecha.</figcaption>
+        </figure>
+    </section>
+
+    <section>
+        <div class="titulo">
+            <div>
+                <p class="eyebrow">NUESTRO PROCESO</p>
+                <h2>De la idea a la mesa</h2>
+            </div>
+        </div>
+        <ol class="pasos pasos-4">
+            <li><h3>Concepto y estilo</h3><p>Cuéntanos la ocasión, los colores o la temática, y comparte una foto de referencia si la tienes.</p></li>
+            <li><h3>Sabor y porciones</h3><p>Elige el tamaño según tus invitados, el bizcocho, el relleno y la cobertura.</p></li>
+            <li><h3>Cotización</h3><p>Revisamos tu diseño y te enviamos el precio final a tu cuenta o por WhatsApp.</p></li>
+            <li><h3>El gran día</h3><p>Preparamos tu torta con ingredientes frescos y la entregamos lista para celebrar.</p></li>
+        </ol>
+    </section>
+
+    <section id="ideas">
+        <div class="titulo">
+            <div>
+                <p class="eyebrow">IDEAS PARA INSPIRARTE</p>
+                <h2>Creaciones por ocasión</h2>
+            </div>
+        </div>
+        <div class="chips filtro-galeria" role="group" aria-label="Filtrar por ocasión">
+            <button type="button" class="chip activo" data-filtro="todas">Todas</button>
+            {% for codigo, nombre, foto, texto in galeria %}<button type="button" class="chip" data-filtro="{{ codigo }}">{{ nombre }}</button>{% endfor %}
+        </div>
+        <div class="galeria">
+            {% for codigo, nombre, foto, texto in galeria %}
+                <figure class="galeria-item" data-ocasion="{{ codigo }}">
+                    <img src="{% static 'img/pasteleria/'|add:foto|add:'.jpg' %}" alt="{{ texto }}" width="720" height="540" loading="lazy" decoding="async">
+                    <figcaption><small>{{ nombre }}</small>{{ texto }}<a href="#disena" data-ocasion-elegir="{{ codigo }}">Cotizar algo similar →</a></figcaption>
+                </figure>
+            {% endfor %}
+        </div>
+        <p class="nota">Imágenes referenciales de nuestra selección.</p>
+    </section>
+
+    <section id="disena">
+        <div class="titulo">
+            <div>
+                <p class="eyebrow">DISEÑA TU TORTA</p>
+                <h2>Arma tu pedido a medida</h2>
+            </div>
+        </div>
+
+        {% if enviada %}
+            <div class="confirmacion" id="solicitud">
+                <h3>¡Solicitud n.º {{ enviada.pk }} recibida!</h3>
+                <p>Precio estimado: <strong>S/ {{ enviada.precio_estimado|floatformat:'2u' }}</strong>. Te enviaremos la cotización final en menos de 24 horas{% if enviada.usuario_id %}; la verás en <a href="{% url 'tienda:mis_pedidos' %}#personalizadas">Mis pedidos</a>{% endif %}.</p>
+                <div class="acciones">
+                    <a class="boton" href="{{ whatsapp }}" target="_blank" rel="noopener">Continuar por WhatsApp</a>
+                    <a href="{% url 'tienda:personalizadas' %}#disena">Diseñar otra torta</a>
+                </div>
+            </div>
+        {% else %}
+            <div class="dos-columnas">
+                <form method="post" class="panel" id="form-personalizada" novalidate>
+                    {% csrf_token %}
+                    {{ form.non_field_errors }}
+                    <fieldset>
+                        <legend>1. Tus datos</legend>
+                        <div class="campo">{{ form.nombre.label_tag }}{{ form.nombre }}{{ form.nombre.errors }}</div>
+                        <div class="fila">
+                            <div class="campo">{{ form.telefono.label_tag }}{{ form.telefono }}{{ form.telefono.errors }}</div>
+                            <div class="campo">{{ form.correo.label_tag }}{{ form.correo }}{{ form.correo.errors }}</div>
+                        </div>
+                    </fieldset>
+                    <fieldset>
+                        <legend>2. La ocasión</legend>
+                        <div class="fila">
+                            <div class="campo">{{ form.ocasion.label_tag }}{{ form.ocasion }}{{ form.ocasion.errors }}</div>
+                            <div class="campo">{{ form.fecha_evento.label_tag }}{{ form.fecha_evento }}{{ form.fecha_evento.errors }}<small>{{ form.fecha_evento.help_text }}</small></div>
+                        </div>
+                    </fieldset>
+                    <fieldset>
+                        <legend>3. El diseño</legend>
+                        <div class="campo">{{ form.tamano.label_tag }}{{ form.tamano }}{{ form.tamano.errors }}</div>
+                        <div class="campo opciones chips-radio">{{ form.bizcocho.label_tag }}{{ form.bizcocho }}</div>
+                        <div class="campo opciones chips-radio">{{ form.relleno.label_tag }}{{ form.relleno }}</div>
+                        <div class="campo opciones chips-radio">{{ form.cobertura.label_tag }}{{ form.cobertura }}</div>
+                        <div class="campo opciones chips-radio">{{ form.extras.label_tag }}{{ form.extras }}</div>
+                        <div class="fila">
+                            <div class="campo">{{ form.colores.label_tag }}{{ form.colores }}{{ form.colores.errors }}</div>
+                            <div class="campo">{{ form.dedicatoria.label_tag }}{{ form.dedicatoria }}{{ form.dedicatoria.errors }}</div>
+                        </div>
+                    </fieldset>
+                    <fieldset>
+                        <legend>4. Cuéntanos más</legend>
+                        <div class="campo">{{ form.detalles.label_tag }}{{ form.detalles }}{{ form.detalles.errors }}</div>
+                        <div class="campo">{{ form.referencia.label_tag }}{{ form.referencia }}{{ form.referencia.errors }}</div>
+                    </fieldset>
+                    <button>Enviar solicitud</button>
+                </form>
+                <aside class="panel resumen-pedido estimado">
+                    <p class="eyebrow">PRECIO ESTIMADO</p>
+                    <strong class="estimado-monto" id="estimado-monto">S/ 0.00</strong>
+                    <ul class="lista-simple" id="estimado-detalle"></ul>
+                    <small>Es un precio referencial. La cotización final puede variar según la complejidad de la decoración.</small>
+                </aside>
+            </div>
+            {{ precios|json_script:"precios-personalizada" }}
+        {% endif %}
+    </section>
+
+    <section class="cierre">
+        <h2>¿Prefieres conversarlo?</h2>
+        <p>Escríbenos y te ayudamos a elegir el diseño, el tamaño y los sabores ideales para tu celebración.</p>
+        <div class="acciones">
+            <a class="boton" href="{% url 'tienda:contacto' %}">Ir a contacto →</a>
+        </div>
+    </section>
+</div>
+<script src="{% static 'js/personalizadas.js' %}" defer></script>
+{% endblock %}

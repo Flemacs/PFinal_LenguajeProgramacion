@@ -1,0 +1,24 @@
+{# Autor: Emerson Flores Calsina. Página de inicio de sesión (guía 4.6.1.1). #}
+{% extends "base.html" %}
+{% block title %}Iniciar sesión · Mistianos{% endblock %}
+{% block content %}
+    <section class="panel login">
+        <p class="eyebrow">TU CUENTA</p>
+        <h1>Inicia sesión</h1>
+        <p>Clientes, personal y repartidores ingresan con su usuario o correo electrónico.</p>
+        <form method="post">
+            {% csrf_token %}
+            {{ form.non_field_errors }}
+            {% for field in form %}
+                <div class="campo">
+                    {{ field.label_tag }}
+                    {{ field }}
+                    {{ field.errors }}
+                </div>
+            {% endfor %}
+            <input type="hidden" name="next" value="{{ next }}">
+            <button>Ingresar</button>
+        </form>
+        <p>¿Aún no tienes cuenta? <a href="{% url 'usuarios:registro' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Regístrate</a>.</p>
+    </section>
+{% endblock %}

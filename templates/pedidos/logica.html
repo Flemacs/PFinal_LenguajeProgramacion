@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+<!-- Autor: Kevin Santiago Morales Zúñiga -->
+{% block content %}
+    <p class="eyebrow">HECHOS, REGLAS Y CONSULTAS</p>
+    <h1>Disponibilidad por inferencia</h1>
+    <p>
+        El motor pyDatalog deduce qué productos están activos, tienen stock y cubren la cantidad solicitada. La consulta no reserva unidades.
+    </p>
+    <form method="get" class="filtros">
+        <div>
+            {{ form.cantidad.label_tag }}
+            {{ form.cantidad }}
+            {{ form.cantidad.errors }}
+        </div>
+        <button>Consultar reglas</button>
+    </form>
+    <details>
+        <summary>Ver reglas ejecutadas</summary>
+        <pre>
+{{ reglas }}
+</pre>
+        <p>Los hechos activo y stock se cargan desde una instantánea actual de PostgreSQL.</p>
+    </details>
+    <div class="tabla">
+        <table>
+            <thead>
+                <tr>
+                    <th>Producto</th>
+                    <th>Activo</th>
+                    <th>Stock</th>
+                    <th>Disponible</th>
+                    <th>Cubre la cantidad</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for fila in resultados %}
+                    <tr>
+                        <td>{{ fila.producto }}</td>
+                        <td>{{ fila.producto.activo|yesno:'Sí,No' }}</td>
+                        <td>{{ fila.producto.stock }}</td>
+                        <td>{{ fila.disponible|yesno:'Sí,No' }}</td>
+                        <td>{{ fila.cubre|yesno:'Sí,No' }}</td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="5">
+                            {% if form.errors %}
+                                Corrige la cantidad indicada para realizar la consulta.
+                            {% else %}
+                                No hay productos para consultar. <a href="{% url 'nuevo' %}">Registrar un producto</a>.
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

@@ -1,0 +1,40 @@
+{# Autor: Emerson Flores Calsina. Detalle de una solicitud personalizada y formulario de cotización. #}
+{% extends "base.html" %}
+{% block title %}Solicitud {{ solicitud.pk }} · Mistianos{% endblock %}
+{% block content %}
+    <a href="{% url 'tienda:solicitudes' %}">← Solicitudes</a>
+    <div class="titulo">
+        <div>
+            <p class="eyebrow">SOLICITUD N.º {{ solicitud.pk }} · {{ solicitud.creada|date:"d/m/Y H:i" }}</p>
+            <h1>{{ solicitud.get_ocasion_display }} para el {{ solicitud.fecha_evento|date:"j \d\e F" }}</h1>
+        </div>
+        <span class="estado estado-sol-{{ solicitud.estado }}">{{ solicitud.get_estado_display }}</span>
+    </div>
+    <div class="dos-columnas">
+        <section>
+            <h2>Diseño solicitado</h2>
+            <dl class="ficha">
+                {% for etiqueta, valor in diseno %}<dt>{{ etiqueta }}</dt><dd>{{ valor }}</dd>{% endfor %}
+                {% if solicitud.colores %}<dt>Colores o temática</dt><dd>{{ solicitud.colores }}</dd>{% endif %}
+                {% if solicitud.dedicatoria %}<dt>Dedicatoria</dt><dd>«{{ solicitud.dedicatoria }}»</dd>{% endif %}
+                {% if solicitud.detalles %}<dt>Detalles</dt><dd>{{ solicitud.detalles|linebreaksbr }}</dd>{% endif %}
+                {% if solicitud.referencia %}<dt>Referencia</dt><dd><a href="{{ solicitud.referencia }}" target="_blank" rel="noopener noreferrer">Abrir enlace</a></dd>{% endif %}
+                <dt>Precio estimado</dt><dd><strong>S/ {{ solicitud.precio_estimado|floatformat:'2u' }}</strong></dd>
+            </dl>
+            <h2>Cliente</h2>
+            <dl class="ficha">
+                <dt>Nombre</dt><dd>{{ solicitud.nombre }}{% if solicitud.usuario %} <small>(cuenta {{ solicitud.usuario.username }})</small>{% endif %}</dd>
+                <dt>Teléfono</dt><dd>{{ solicitud.telefono }} · <a href="{{ whatsapp }}" target="_blank" rel="noopener">Escribir por WhatsApp</a></dd>
+                {% if solicitud.correo %}<dt>Correo</dt><dd><a href="mailto:{{ solicitud.correo }}">{{ solicitud.correo }}</a></dd>{% endif %}
+            </dl>
+        </section>
+        <form method="post" class="panel">
+            {% csrf_token %}
+            <h2>Cotización</h2>
+            {{ form.non_field_errors }}
+            {% for field in form %}<div class="campo">{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endfor %}
+            <button>Guardar y avisar al cliente</button>
+            <small>Si el cliente tiene cuenta, recibe un aviso con el precio cotizado y puede aceptarlo desde Mis pedidos.</small>
+        </form>
+    </div>
+{% endblock %}

@@ -1,0 +1,34 @@
+{# Autor: Emerson Flores Calsina. Bandeja de consultas de la página Contáctanos. #}
+{% extends "base.html" %}
+{% block title %}Mensajes · Mistianos{% endblock %}
+{% block content %}
+    <div class="titulo">
+        <div>
+            <p class="eyebrow">ESPACIO DEL PERSONAL</p>
+            <h1>Mensajes de contacto</h1>
+        </div>
+        <div class="pestanas">
+            <a href="?ver=" {% if ver != "todos" %}aria-current="page"{% endif %}>Sin atender</a>
+            <a href="?ver=todos" {% if ver == "todos" %}aria-current="page"{% endif %}>Todos</a>
+        </div>
+    </div>
+    <ul class="avisos">
+        {% for m in page_obj %}
+            <li class="{% if not m.atendido %}nuevo{% endif %}">
+                <div>
+                    <strong>{{ m.nombre }}</strong> · <a href="mailto:{{ m.correo }}">{{ m.correo }}</a>
+                    <p>{{ m.asunto|linebreaksbr }}</p>
+                </div>
+                <div>
+                    <small>{{ m.fecha|date:"d/m/Y H:i" }}</small>
+                    {% if not m.atendido %}
+                        <form method="post">{% csrf_token %}<input type="hidden" name="mensaje" value="{{ m.pk }}"><button class="enlace">Marcar atendido</button></form>
+                    {% else %}<span class="etiqueta">Atendido</span>{% endif %}
+                </div>
+            </li>
+        {% empty %}
+            <li>No hay mensajes {% if ver != "todos" %}sin atender{% endif %}.</li>
+        {% endfor %}
+    </ul>
+    {% include "pedidos/paginacion.html" %}
+{% endblock %}

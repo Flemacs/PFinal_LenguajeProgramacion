@@ -1,0 +1,21 @@
+{# Autor: Emerson Flores Calsina. Avisos del usuario (notificar al cliente, alertas de stock, entregas). #}
+{% extends "base.html" %}
+{% block title %}Avisos · Mistianos{% endblock %}
+{% block content %}
+    <p class="eyebrow">TU CUENTA</p>
+    <h1>Avisos</h1>
+    <ul class="avisos">
+        {% for n in page_obj %}
+            <li class="{% if n.pk in sin_leer_ids %}nuevo{% endif %}">
+                <div>
+                    {% if n.pk in sin_leer_ids %}<span class="etiqueta">Nuevo</span>{% endif %}
+                    {% if n.enlace %}<a href="{{ n.enlace }}">{{ n.mensaje }}</a>{% else %}{{ n.mensaje }}{% endif %}
+                </div>
+                <small>{{ n.fecha|date:"d/m/Y H:i" }}</small>
+            </li>
+        {% empty %}
+            <li>No tienes avisos por ahora.</li>
+        {% endfor %}
+    </ul>
+    {% include "pedidos/paginacion.html" %}
+{% endblock %}

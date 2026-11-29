@@ -1,0 +1,74 @@
+{# Autor: Emerson Flores Calsina. CU08 Gestionar Entregas: panel del administrador. #}
+{% extends "base.html" %}
+{% block title %}Entregas · Mistianos{% endblock %}
+{% block content %}
+    <p class="eyebrow">ESPACIO DEL ADMINISTRADOR</p>
+    <h1>Gestión de entregas</h1>
+    <div class="indicadores">
+        <div class="indicador"><small>Por asignar</small><strong>{{ por_asignar|length }}</strong></div>
+        <div class="indicador"><small>En curso</small><strong>{{ en_curso|length }}</strong></div>
+        <div class="indicador"><small>Repartidores libres</small><strong>{{ disponibles|length }}</strong></div>
+        <div class="indicador"><small>Duración promedio</small><strong>{% if metricas %}{{ metricas.promedio }} min{% else %}—{% endif %}</strong></div>
+        <div class="indicador"><small>A tiempo</small><strong>{% if metricas %}{{ metricas.a_tiempo }} %{% else %}—{% endif %}</strong></div>
+    </div>
+    <h2>Pedidos pendientes de entrega</h2>
+    {% if por_asignar and not disponibles %}<div class="aviso">No hay repartidores disponibles. Los pedidos quedan en espera hasta que uno se libere.</div>{% endif %}
+    <div class="tabla">
+        <table>
+            <thead><tr><th>Pedido</th><th>Cliente</th><th>Distrito</th><th>Estado</th><th>Situación</th><th></th></tr></thead>
+            <tbody>
+                {% for p in por_asignar %}
+                    <tr>
+                        <td><a href="{% url 'pedido_detalle' p.pk %}">N.º {{ p.pk }}</a><br><small>{{ p.fecha|date:"d/m H:i" }}</small></td>
+                        <td>{{ p.cliente }}</td>
+                        <td>{{ p.info.distrito|default:'—' }}</td>
+                        <td>{{ p.get_estado_display }}</td>
+                        <td>{% if p.entrega %}<span class="estado estado-cancelado">Fallida</span> {{ p.entrega.incidencia }}{% else %}Sin asignar{% endif %}</td>
+                        <td>
+                            <a class="boton boton-chico" href="{% url 'entregas:asignar' p.pk %}">{% if p.entrega %}Reprogramar{% else %}Asignar{% endif %}</a>
+                            {% if p.entrega %}
+                                <form method="post" action="{% url 'entregas:cancelar_pedido' p.pk %}" class="en-linea">{% csrf_token %}<button class="enlace">Cancelar pedido</button></form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="6">No hay pedidos confirmados esperando entrega. Los pedidos pendientes se confirman en <a href="{% url 'pedidos' %}">Pedidos</a>.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <h2>En curso</h2>
+    <div class="tabla">
+        <table>
+            <thead><tr><th>Pedido</th><th>Repartidor</th><th>Placa</th><th>Estado</th><th>Asignada</th><th>Salida</th><th>Estimado</th></tr></thead>
+            <tbody>
+                {% for e in en_curso %}
+                    <tr>
+                        <td>N.º {{ e.pedido_id }}</td><td>{{ e.nombre_repartidor }}</td><td>{{ e.placa_vehiculo|default:'—' }}</td>
+                        <td><span class="estado estado-en_preparacion">{{ e.get_estado_display }}</span></td>
+                        <td>{{ e.fecha_asignacion|date:"H:i" }}</td><td>{{ e.fecha_salida|date:"H:i"|default:'—' }}</td><td>{{ e.tiempo_estimado }} min</td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="7">No hay entregas en curso.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <h2>Últimas terminadas</h2>
+    <div class="tabla">
+        <table>
+            <thead><tr><th>Pedido</th><th>Repartidor</th><th>Estado</th><th>Duración</th><th>Intentos</th></tr></thead>
+            <tbody>
+                {% for e in recientes %}
+                    <tr>
+                        <td>N.º {{ e.pedido_id }}</td><td>{{ e.nombre_repartidor }}</td><td>{{ e.get_estado_display }}</td>
+                        <td>{% if e.duracion_minutos is not None %}{{ e.duracion_minutos }} min {% if e.a_tiempo %}(a tiempo){% else %}(con retraso){% endif %}{% else %}—{% endif %}</td>
+                        <td>{{ e.intentos }}</td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="5">Aún no hay entregas terminadas.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

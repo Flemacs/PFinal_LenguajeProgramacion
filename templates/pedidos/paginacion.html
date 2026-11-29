@@ -1,0 +1,17 @@
+{# Autor: Kevin Santiago Morales Zúñiga. Colaborador: Juan Velasquez. #}
+{% if page_obj.paginator.num_pages > 1 %}
+    <nav class="paginacion" aria-label="Páginas de resultados">
+        {% if page_obj.has_previous %}
+            <a href="?{% if filtros %}{{ filtros }}&amp;{% endif %}page={{ page_obj.previous_page_number }}">← Anterior</a>
+        {% endif %}
+        <span>
+            Página
+            {{ page_obj.number }}
+            de
+            {{ page_obj.paginator.num_pages }}
+        </span>
+        {% if page_obj.has_next %}
+            <a href="?{% if filtros %}{{ filtros }}&amp;{% endif %}page={{ page_obj.next_page_number }}">Siguiente →</a>
+        {% endif %}
+    </nav>
+{% endif %}

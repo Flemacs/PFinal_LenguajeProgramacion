@@ -1,0 +1,52 @@
+{% comment %}
+Autor: Emerson Flores Calsina.
+   Enlaces de la ampliación según el rol; se incluye dentro del <nav> de base.html.
+   - Visitantes y clientes: páginas de la tienda de la guía (Nosotros, Tienda, Productos, Contacto).
+   - Empleado y Administrador: un menú desplegable con las páginas de gestión nuevas,
+     para no saturar la barra que ya tiene los enlaces originales del personal.
+   - Repartidor: su página de entregas.
+{% endcomment %}
+{% if rol_actual == "Empleado" or rol_actual == "Administrador" %}
+    <details class="menu-gestion">
+        <summary>Más gestión</summary>
+        <div class="menu-lista">
+            <a href="{% url 'inventario:inventario' %}">Inventario</a>
+            <a href="{% url 'inventario:proveedores' %}">Proveedores</a>
+            <a href="{% url 'tienda:solicitudes' %}">Tortas personalizadas</a>
+            <a href="{% url 'tienda:mensajes' %}">Mensajes de contacto</a>
+            {% if rol_actual == "Administrador" %}
+                <a href="{% url 'entregas:panel' %}">Entregas</a>
+                <a href="{% url 'tienda:promociones' %}">Promociones</a>
+                <a href="{% url 'reportes:inicio' %}">Reportes</a>
+                <a href="{% url 'usuarios:lista' %}">Usuarios</a>
+            {% endif %}
+            <a href="{% url 'tienda:tienda' %}">Ver la tienda</a>
+        </div>
+    </details>
+{% elif rol_actual == "Repartidor" %}
+    <a href="{% url 'entregas:mis_entregas' %}">Mis entregas</a>
+{% else %}
+    {# Una sola página de compra: «Catálogo» lleva a la tienda (el catálogo original se oculta con CSS). #}
+    <a href="{% url 'tienda:tienda' %}">Catálogo</a>
+    <a href="{% url 'tienda:personalizadas' %}">Personalizadas</a>
+    <a href="{% url 'tienda:nosotros' %}">Nosotros</a>
+    <a href="{% url 'tienda:contacto' %}">Contacto</a>
+    {% if rol_actual == "Cliente" %}
+        <a href="{% url 'tienda:mis_pedidos' %}">Mis pedidos</a>
+    {% endif %}
+    <a class="nav-carrito" href="{% url 'tienda:carrito' %}" aria-label="Carrito: {{ carrito_unidades }} unidades">
+        Carrito <span class="contador">{{ carrito_unidades }}</span>
+    </a>
+{% endif %}
+{% if user.is_authenticated %}
+    <a href="{% url 'tienda:notificaciones' %}" aria-label="Avisos sin leer: {{ notificaciones_sin_leer }}">
+        Avisos{% if notificaciones_sin_leer %} <span class="contador alerta">{{ notificaciones_sin_leer }}</span>{% endif %}
+    </a>
+{% else %}
+    <a href="{% url 'usuarios:ingresar' %}">Ingresar</a>
+    <a class="boton boton-chico" href="{% url 'usuarios:registro' %}">Regístrate</a>
+{% endif %}
+{# Scripts comunes: interfaz (doble envío, mensajes, menú) y animaciones con anime.js. Autor: Emerson Flores Calsina. #}
+{% load static %}<script src="{% static 'js/interfaz.js' %}" defer></script>
+<script src="{% static 'vendor/anime/anime.min.js' %}" defer></script>
+<script src="{% static 'js/animaciones.js' %}" defer></script>

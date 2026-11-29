@@ -1,0 +1,9 @@
+{# Autor: Emerson Flores Calsina. Confirmación de eliminación de proveedor. #}
+{% extends "base.html" %}
+{% block content %}
+    <section class="panel">
+        <h1>Eliminar proveedor</h1>
+        <p>¿Desea eliminar a <strong>{{ proveedor.nombre }}</strong>? Sus productos quedarán sin proveedor asignado.</p>
+        <form method="post">{% csrf_token %}<div class="acciones"><button>Confirmar eliminación</button><a href="{% url 'inventario:proveedores' %}">Cancelar</a></div></form>
+    </section>
+{% endblock %}

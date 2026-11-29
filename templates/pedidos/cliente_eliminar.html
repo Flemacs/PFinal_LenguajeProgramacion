@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+<!-- Autor: Kevin Santiago Morales Zúñiga -->
+{% block content %}
+    <section class="panel">
+        <h1>Eliminar cliente</h1>
+        <p>
+            ¿Desea eliminar a
+            {{ cliente }}
+            ? Un cliente con pedidos no puede eliminarse.
+        </p>
+        <form method="post">
+            {% csrf_token %}
+            <div class="acciones">
+                <button>Confirmar eliminación</button>
+                <a href="{% url 'clientes' %}">Cancelar</a>
+            </div>
+        </form>
+    </section>
+{% endblock %}

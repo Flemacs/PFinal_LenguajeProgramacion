@@ -1,0 +1,112 @@
+{# Autor: Kevin Santiago Morales Zúñiga. Colaborador: Juan Velasquez. #}
+{% extends "base.html" %}
+{% block content %}
+    <div class="titulo">
+        <div>
+            <p class="eyebrow">ESPACIO DEL PERSONAL</p>
+            <h1>Panel de reportes</h1>
+            <p>Pedidos, ingresos y existencias. Los pedidos cancelados no suman ingresos.</p>
+        </div>
+        <a class="boton" href="{% url 'pedidos_exportar' %}">Exportar pedidos (CSV)</a>
+    </div>
+    <form method="get" class="filtros">
+        <div>
+            <label for="periodo">Periodo</label>
+            <select id="periodo" name="periodo">
+                <option value="">Todo el historial</option>
+                {% for d in periodos %}
+                    <option value="{{ d }}" {% if periodo == d %}selected{% endif %}>Últimos {{ d }} días</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div>
+            <label for="umbral">Stock bajo (unidades o menos)</label>
+            <input id="umbral" name="umbral" type="number" min="0" max="1000" value="{{ umbral }}">
+        </div>
+        <button>Actualizar</button>
+        <a href="{% url 'panel' %}">Limpiar</a>
+    </form>
+    <div class="indicadores">
+        <div class="indicador">
+            <small>Pedidos</small>
+            <strong>{{ datos.total_pedidos }}</strong>
+        </div>
+        <div class="indicador">
+            <small>Ingresos (sin cancelados)</small>
+            <strong>S/ {{ datos.ingresos|floatformat:'2u' }}</strong>
+        </div>
+        <div class="indicador">
+            <small>Ya entregados</small>
+            <strong>S/ {{ datos.entregados|floatformat:'2u' }}</strong>
+        </div>
+        <div class="indicador">
+            <small>Promedio por pedido</small>
+            <strong>S/ {{ datos.promedio|floatformat:'2u' }}</strong>
+        </div>
+    </div>
+    <h2>Pedidos por estado</h2>
+    <div class="tabla">
+        <table>
+            <thead>
+                <tr>
+                    <th>Estado</th>
+                    <th>Pedidos</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for estado, cantidad in datos.por_estado %}
+                    <tr>
+                        <td>{{ estado }}</td>
+                        <td>{{ cantidad }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <h2>Productos más vendidos</h2>
+    <div class="tabla">
+        <table>
+            <thead>
+                <tr>
+                    <th>Producto</th>
+                    <th>Unidades</th>
+                    <th>Ingresos</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for fila in datos.top_productos %}
+                    <tr>
+                        <td>{{ fila.producto__codigo }} · {{ fila.producto__nombre }}</td>
+                        <td>{{ fila.unidades }}</td>
+                        <td>S/ {{ fila.ingresos|floatformat:'2u' }}</td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="3">Aún no hay ventas en este periodo.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <h2>Productos con stock bajo</h2>
+    <div class="tabla">
+        <table>
+            <thead>
+                <tr>
+                    <th>Producto</th>
+                    <th>Categoría</th>
+                    <th>Stock</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in datos.stock_bajo %}
+                    <tr>
+                        <td><a href="{% url 'detalle' p.pk %}">{{ p.codigo }} · {{ p.nombre }}</a></td>
+                        <td>{{ p.categoria }}</td>
+                        <td>{{ p.stock }}</td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="3">Ningún producto activo está por debajo del umbral.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

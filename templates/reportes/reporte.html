@@ -1,0 +1,43 @@
+{# Autor: Emerson Flores Calsina. CU06, pasos 4-7: parámetros, resultado y descarga. #}
+{% extends "base.html" %}
+{% block title %}{{ tipo.nombre }} · Reportes{% endblock %}
+{% block content %}
+    <a href="{% url 'reportes:inicio' %}">← Reportes</a>
+    <h1>{{ tipo.nombre }}</h1>
+    <p>{{ tipo.descripcion }}</p>
+    <form method="get" class="filtros">
+        {% if form %}
+            {% for field in form %}<div>{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endfor %}
+        {% endif %}
+        <button name="generar" value="1">Generar reporte</button>
+    </form>
+    {% if resultado and resultado.filas %}
+        <div class="indicadores espacio-arriba">
+            {% for clave, valor in resultado.resumen.items %}
+                <div class="indicador"><small>{{ clave }}</small><strong>{{ valor }}</strong></div>
+            {% endfor %}
+        </div>
+        <p class="acciones">
+            Descargar:
+            <a href="?{{ consulta }}&amp;formato=csv">CSV (Excel)</a>
+            <a href="?{{ consulta }}&amp;formato=json">JSON</a>
+        </p>
+        {% if resultado.grafico %}
+            <figure class="barras" aria-label="Gráfico de barras del reporte">
+                {% for etiqueta, valor, porcentaje in resultado.grafico %}
+                    <div class="barra"><span class="barra-etiqueta">{{ etiqueta }}</span><span class="barra-fondo"><span class="barra-valor" style="width: {{ porcentaje|stringformat:'.1f' }}%"></span></span><span class="barra-numero">{{ valor }}</span></div>
+                {% endfor %}
+            </figure>
+        {% endif %}
+        <div class="tabla">
+            <table>
+                <thead><tr>{% for c in resultado.columnas %}<th>{{ c }}</th>{% endfor %}</tr></thead>
+                <tbody>
+                    {% for fila in resultado.filas %}<tr>{% for v in fila %}<td>{{ v }}</td>{% endfor %}</tr>{% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% elif resultado %}
+        <p class="vacio">No hay información disponible para los parámetros elegidos.</p>
+    {% endif %}
+{% endblock %}

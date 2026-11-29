@@ -1,0 +1,38 @@
+{# Autor: Emerson Flores Calsina. Bandeja de solicitudes de tortas personalizadas para el personal. #}
+{% extends "base.html" %}
+{% block title %}Tortas personalizadas · Mistianos{% endblock %}
+{% block content %}
+    <div class="titulo">
+        <div>
+            <p class="eyebrow">ESPACIO DEL PERSONAL</p>
+            <h1>Tortas personalizadas</h1>
+            <p>Solicitudes de diseño a medida. Revisa cada una y envía la cotización final.</p>
+        </div>
+    </div>
+    <div class="pestanas espacio-abajo">
+        <a href="?estado=" {% if not estado %}aria-current="page"{% endif %}>Todas</a>
+        {% for valor, texto in estados %}<a href="?estado={{ valor }}" {% if estado == valor %}aria-current="page"{% endif %}>{{ texto }}</a>{% endfor %}
+    </div>
+    <div class="tabla">
+        <table>
+            <thead><tr><th>N.º</th><th>Cliente</th><th>Ocasión</th><th>Entrega</th><th>Estimado</th><th>Cotizado</th><th>Estado</th><th></th></tr></thead>
+            <tbody>
+                {% for s in page_obj %}
+                    <tr>
+                        <td>{{ s.pk }}</td>
+                        <td>{{ s.nombre }}<br><small>{{ s.telefono }}</small></td>
+                        <td>{{ s.get_ocasion_display }}</td>
+                        <td>{{ s.fecha_evento|date:"d/m/Y" }}</td>
+                        <td class="importe">S/ {{ s.precio_estimado|floatformat:'2u' }}</td>
+                        <td class="importe">{% if s.precio_cotizado %}S/ {{ s.precio_cotizado|floatformat:'2u' }}{% else %}—{% endif %}</td>
+                        <td><span class="estado estado-sol-{{ s.estado }}">{{ s.get_estado_display }}</span></td>
+                        <td><a href="{% url 'tienda:solicitud' s.pk %}">{% if s.estado == "nueva" %}Cotizar{% else %}Ver{% endif %}</a></td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="8">No hay solicitudes {% if estado %}con ese estado{% endif %}.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% include "pedidos/paginacion.html" %}
+{% endblock %}

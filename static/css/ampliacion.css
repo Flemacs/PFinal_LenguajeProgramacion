@@ -1,0 +1,1330 @@
+/* Autor: Emerson Flores Calsina.
+   Estilos de las páginas de la ampliación (landing, tienda, cuenta, inventario, entregas y
+   reportes). Reutiliza las variables y el estilo de estilos.css (crema, café, vino y títulos
+   Georgia); no redefine sus reglas, solo agrega clases nuevas. */
+
+/* ---------- Navegación ---------- */
+.contador {
+    display: inline-block;
+    min-width: 20px;
+    padding: 0 6px;
+    border-radius: 10px;
+    background: var(--suave);
+    color: var(--cafe);
+    font-size: 12px;
+    text-align: center;
+}
+
+.contador.alerta {
+    background: var(--vino);
+    color: white;
+}
+
+.boton-chico {
+    padding: 6px 14px;
+    font-size: 13px;
+}
+
+.menu-gestion {
+    position: relative;
+    font-size: 14px;
+}
+
+.menu-gestion summary {
+    cursor: pointer;
+    color: var(--vino);
+    list-style: none;
+}
+
+.menu-gestion summary::after {
+    content: " ▾";
+}
+
+.menu-gestion summary::-webkit-details-marker {
+    display: none;
+}
+
+.menu-lista {
+    position: absolute;
+    right: 0;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    min-width: 210px;
+    margin-top: 10px;
+    padding: 8px 0;
+    background: #fffdf8;
+    border: 1px solid var(--borde);
+    border-radius: 8px;
+    box-shadow: 0 12px 28px #3526201a;
+}
+
+.menu-lista a {
+    padding: 8px 18px;
+}
+
+.menu-lista a:hover {
+    background: var(--suave);
+}
+
+/* Botón para cerrar los mensajes (lo agrega interfaz.js). */
+.mensaje {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+}
+
+.mensaje .cerrar {
+    flex: none;
+    padding: 0 6px;
+    background: none;
+    color: inherit;
+    font-size: 18px;
+    line-height: 1;
+}
+
+/* ---------- Utilidades ---------- */
+.espacio-arriba {
+    margin-top: 24px;
+}
+
+.en-linea {
+    display: inline;
+    margin: 0;
+}
+
+.dos-columnas {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: 32px;
+    align-items: start;
+}
+
+.dos-columnas .panel {
+    margin: 0;
+    max-width: none;
+}
+
+.fila {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+.fila.alinear-abajo {
+    grid-template-columns: 1fr auto;
+    align-items: end;
+}
+
+.fila.alinear-abajo button {
+    margin-bottom: 18px;
+}
+
+button.secundario,
+.boton.secundario {
+    background: transparent;
+    color: var(--vino);
+    border: 1px solid var(--vino);
+}
+
+button.secundario:hover,
+.boton.secundario:hover {
+    background: var(--suave);
+    color: var(--vino);
+}
+
+button.peligro {
+    background: #8a2c1f;
+}
+
+button.peligro:hover {
+    background: #6b2117;
+}
+
+.aviso {
+    background: #fbf0dc;
+    border-left: 4px solid #b07a1e;
+    padding: 14px 16px;
+    margin-bottom: 18px;
+    font-size: 14px;
+}
+
+.positivo {
+    color: #3f6b2e;
+    font-weight: 600;
+}
+
+.negativo {
+    color: #8a2c1f;
+    font-weight: 600;
+}
+
+/* ---------- Tarjetas de compra ---------- */
+.compra {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.compra > button {
+    flex: 1;
+}
+
+.cantidad {
+    display: flex;
+    align-items: center;
+    border: 1px solid #ad9a88;
+    border-radius: 4px;
+    overflow: hidden;
+    background: white;
+}
+
+.cantidad input {
+    width: 52px;
+    border: 0;
+    text-align: center;
+    padding: 8px 4px;
+    -moz-appearance: textfield;
+}
+
+.cantidad input::-webkit-inner-spin-button,
+.cantidad input::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+}
+
+.cantidad .paso {
+    background: var(--suave);
+    color: var(--cafe);
+    padding: 8px 12px;
+    border-radius: 0;
+}
+
+.cantidad-form input {
+    width: 70px;
+    padding: 6px 8px;
+    margin-right: 8px;
+}
+
+/* ---------- Formularios de pago ---------- */
+fieldset {
+    border: 0;
+    border-top: 1px solid var(--borde);
+    padding: 18px 0 4px;
+    margin: 0 0 8px;
+}
+
+legend {
+    font: 500 20px Georgia, serif;
+    padding-right: 10px;
+}
+
+.opciones div[id] {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 22px;
+}
+
+.opciones div[id] label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 400;
+}
+
+input[type=radio] {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--vino);
+}
+
+.pago[hidden],
+.solo-delivery[hidden] {
+    display: none;
+}
+
+.casilla {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-bottom: 10px;
+}
+
+.casilla label {
+    margin: 0;
+}
+
+/* ---------- Resumen, fichas y totales ---------- */
+.resumen-pedido h2 {
+    font-size: 26px;
+}
+
+.lista-simple {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 12px;
+}
+
+.lista-simple li {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 0;
+    border-bottom: 1px dashed var(--borde);
+    font-size: 14px;
+}
+
+.totales,
+.ficha {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 6px 16px;
+    margin: 14px 0;
+    font-size: 14px;
+}
+
+.totales dd {
+    text-align: right;
+    margin: 0;
+}
+
+.ficha dt {
+    color: #6d5e53;
+}
+
+.ficha dd {
+    margin: 0;
+}
+
+tfoot th {
+    text-align: left;
+    border-top: 2px solid var(--borde);
+}
+
+/* ---------- Estados ---------- */
+.estado {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 14px;
+    font: 600 12px/1.6 'Segoe UI', sans-serif;
+    background: var(--suave);
+    color: var(--cafe);
+    white-space: nowrap;
+}
+
+.estado-pendiente {
+    background: #fbf0dc;
+    color: #7a5310;
+}
+
+.estado-confirmado {
+    background: #e3efdc;
+    color: #34552a;
+}
+
+.estado-en_preparacion {
+    background: #e2ebf3;
+    color: #2c4a66;
+}
+
+.estado-entregado {
+    background: #dfeee6;
+    color: #23573d;
+}
+
+.estado-cancelado {
+    background: #f6e1de;
+    color: #7c2a1f;
+}
+
+h1 .estado {
+    font-size: 20px;
+    vertical-align: middle;
+}
+
+.linea-tiempo {
+    list-style: none;
+    padding: 0 0 0 22px;
+    margin: 0 0 22px;
+    border-left: 2px solid var(--borde);
+}
+
+.linea-tiempo li {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 4px 0 14px;
+}
+
+.linea-tiempo li::before {
+    content: "";
+    position: absolute;
+    left: -29px;
+    top: 9px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--vino);
+}
+
+.pestanas {
+    display: flex;
+    gap: 6px;
+}
+
+.pestanas a {
+    padding: 8px 14px;
+    border: 1px solid var(--borde);
+    border-radius: 20px;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.pestanas a[aria-current=page] {
+    background: var(--vino);
+    border-color: var(--vino);
+    color: white;
+}
+
+/* ---------- Avisos y mensajes ---------- */
+.avisos {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.avisos li {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 18px;
+    padding: 14px 18px;
+    margin-bottom: 10px;
+    background: #fffdf8;
+    border: 1px solid var(--borde);
+    border-radius: 8px;
+}
+
+.avisos li.nuevo {
+    border-left: 4px solid var(--vino);
+}
+
+.avisos p {
+    margin: 6px 0 0;
+    font-size: 14px;
+}
+
+/* ---------- Boleta ---------- */
+.boleta {
+    max-width: 760px;
+}
+
+.boleta-cabecera {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 20px;
+    padding: 0 0 18px;
+    border-bottom: 1px solid var(--borde);
+    background: none;
+}
+
+.marca-boleta {
+    display: block;
+    font: 700 28px Georgia, serif;
+}
+
+.boleta-numero {
+    text-align: center;
+    border: 2px solid var(--cafe);
+    border-radius: 6px;
+    padding: 8px 14px;
+}
+
+.boleta-numero strong {
+    display: block;
+    font-size: 18px;
+}
+
+.boleta .totales {
+    max-width: 320px;
+    margin-left: auto;
+}
+
+/* ---------- Reportes y entregas ---------- */
+.tarjeta-enlace {
+    display: block;
+    margin: 0;
+    max-width: none;
+    text-decoration: none;
+    color: var(--cafe);
+    transition: box-shadow .2s ease, transform .2s ease;
+}
+
+.tarjeta-enlace:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 26px #3526200f;
+    color: var(--cafe);
+}
+
+.barras {
+    margin: 10px 0 28px;
+    padding: 18px;
+    background: #fffdf8;
+    border: 1px solid var(--borde);
+    border-radius: 8px;
+}
+
+.barra {
+    display: grid;
+    grid-template-columns: minmax(90px, 200px) 1fr 90px;
+    align-items: center;
+    gap: 12px;
+    font-size: 13px;
+    padding: 3px 0;
+}
+
+.barra-etiqueta {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.barra-fondo {
+    height: 14px;
+    background: var(--suave);
+    border-radius: 7px;
+    overflow: hidden;
+}
+
+.barra-valor {
+    display: block;
+    height: 100%;
+    background: var(--vino);
+    border-radius: 7px;
+}
+
+.barra-numero {
+    text-align: right;
+}
+
+.entrega {
+    margin: 0;
+    max-width: none;
+}
+
+.entrega details {
+    margin-top: 16px;
+    font-size: 14px;
+}
+
+.entrega summary {
+    cursor: pointer;
+    color: var(--vino);
+}
+
+/* ---------- Landing page (página principal) ---------- */
+.landing section {
+    margin-bottom: 84px;
+}
+
+.landing .hero {
+    padding-bottom: 20px;
+}
+
+.landing .hero .acciones {
+    margin: 8px 0 14px;
+}
+
+/* Datos del servicio bajo la portada. */
+.servicio {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-top: 1px solid var(--borde);
+    border-bottom: 1px solid var(--borde);
+}
+
+.servicio div {
+    padding: 26px 28px;
+}
+
+.servicio div + div {
+    border-left: 1px solid var(--borde);
+}
+
+.servicio strong {
+    display: block;
+    font: 400 24px/1.2 Georgia, serif;
+    margin-bottom: 6px;
+}
+
+.servicio p {
+    margin: 0;
+    font-size: 14px;
+    color: #6d5e53;
+}
+
+/* Categorías con foto. */
+.categorias-landing {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+}
+
+.categoria-landing {
+    position: relative;
+    display: block;
+    border-radius: 12px;
+    overflow: hidden;
+    color: white;
+    text-decoration: none;
+    aspect-ratio: 4 / 3;
+    background: var(--suave);
+}
+
+.categoria-landing img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform .35s ease;
+}
+
+.categoria-landing:hover img {
+    transform: scale(1.04);
+}
+
+.categoria-landing span {
+    position: absolute;
+    inset: auto 0 0 0;
+    padding: 60px 22px 18px;
+    background: linear-gradient(transparent, #352620d9);
+}
+
+.categoria-landing strong {
+    display: block;
+    font: 400 26px Georgia, serif;
+}
+
+.categoria-landing small {
+    color: #f3e9dc;
+}
+
+.categoria-landing:hover {
+    color: white;
+}
+
+/* Cómo pedir: es una secuencia real, por eso va numerada. */
+.pasos {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    counter-reset: paso;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.pasos li {
+    counter-increment: paso;
+    padding: 28px;
+    background: #fffdf8;
+    border: 1px solid var(--borde);
+    border-radius: 12px;
+}
+
+.pasos li::before {
+    content: counter(paso);
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    margin-bottom: 16px;
+    border-radius: 50%;
+    background: var(--vino);
+    color: white;
+    font: 400 20px Georgia, serif;
+}
+
+.pasos h3 {
+    font-size: 22px;
+}
+
+.pasos p {
+    margin: 0;
+    font-size: 14px;
+    color: #65564d;
+}
+
+/* Promoción vigente. */
+.promo {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 28px;
+    align-items: center;
+    padding: 42px 48px;
+    border-radius: 14px;
+    background: var(--vino);
+    color: #fff7f0;
+}
+
+.promo h2 {
+    margin: 0 0 8px;
+    color: white;
+}
+
+.promo p {
+    margin: 0;
+}
+
+.promo .eyebrow {
+    color: #f3c9d3;
+}
+
+.promo .codigo {
+    display: inline-block;
+    margin: 0 4px;
+    padding: 2px 10px;
+    border: 1px dashed #f3c9d3;
+    border-radius: 4px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.promo .boton {
+    background: #fffaf3;
+    color: var(--vino);
+}
+
+.promo .boton:hover {
+    background: white;
+    color: #542031;
+}
+
+/* Zona de reparto y nosotros. */
+.dos-bloques {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 56px;
+    align-items: start;
+}
+
+.distritos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    list-style: none;
+    padding: 0;
+    margin: 0 0 16px;
+}
+
+.distritos li {
+    padding: 6px 12px;
+    border: 1px solid var(--borde);
+    border-radius: 20px;
+    background: #fffdf8;
+    font-size: 13px;
+}
+
+.cierre {
+    padding: 56px 24px;
+    text-align: center;
+    border: 1px solid var(--borde);
+    border-radius: 14px;
+    background: #fffdf8;
+}
+
+.cierre p {
+    max-width: 520px;
+    margin: 10px auto 24px;
+    color: #6d5e53;
+}
+
+.cierre .acciones {
+    justify-content: center;
+}
+
+/* ---------- Pago con Yape: QR de la pastelería ---------- */
+.yape {
+    display: flex;
+    gap: 22px;
+    align-items: center;
+    margin: 12px 0 6px;
+    padding: 18px;
+    border: 1px solid #d9c6e3;
+    border-radius: 12px;
+    background: #f8f2fb;
+}
+
+.yape img {
+    flex: none;
+    width: 164px;
+    height: 164px;
+    padding: 6px;
+    border-radius: 10px;
+    background: white;
+    border: 3px solid #742284;
+}
+
+.yape p {
+    margin: 0 0 8px;
+    font-size: 15px;
+}
+
+.yape-marca {
+    font: 700 22px Georgia, serif;
+    color: #742284;
+}
+
+.yape-monto strong {
+    font-size: 18px;
+}
+
+@media (max-width: 500px) {
+    .yape {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
+
+/* ---------- Ficha del producto y tarjetas con tamaños ---------- */
+.miniatura {
+    display: block;
+}
+
+.sello {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    padding: 5px 12px;
+    border-radius: 20px;
+    background: var(--vino);
+    color: white;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .5px;
+}
+
+.sello-ok {
+    background: #e3efdc;
+    color: #34552a;
+}
+
+.sello-agotado {
+    background: var(--cafe);
+}
+
+.titulo-producto {
+    color: inherit;
+    text-decoration: none;
+}
+
+.titulo-producto:hover {
+    color: var(--vino);
+}
+
+.desde {
+    font-size: 13px;
+    font-weight: 400;
+    color: #6d5e53;
+}
+
+.tamanos-resumen {
+    margin: -6px 0 14px;
+    font-size: 13px;
+    color: #6d5e53;
+}
+
+.boton-ancho {
+    display: block;
+    text-align: center;
+}
+
+.migas {
+    margin-bottom: 26px;
+    font-size: 13px;
+    color: #6d5e53;
+}
+
+.migas a {
+    color: #6d5e53;
+}
+
+.migas [aria-current] {
+    color: var(--cafe);
+    font-weight: 600;
+}
+
+.ficha-producto {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 56px;
+    align-items: start;
+}
+
+.ficha-foto {
+    position: relative;
+    margin: 0;
+}
+
+.ficha-foto img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    border-radius: 16px;
+    box-shadow: 0 18px 45px #35262014;
+}
+
+.ficha-foto .sello {
+    top: 20px;
+    left: 20px;
+}
+
+.ficha-texto h1 {
+    margin-top: 4px;
+}
+
+.opciones-tarjeta {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+    margin-top: 10px;
+}
+
+.opcion-tarjeta {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 0;
+    padding: 16px 18px;
+    border: 1px solid var(--borde);
+    border-radius: 12px;
+    background: #fffdf8;
+    cursor: pointer;
+    transition: border-color .15s ease, box-shadow .15s ease;
+}
+
+.opcion-tarjeta input {
+    position: absolute;
+    opacity: 0;
+}
+
+.opcion-tarjeta:has(input:checked) {
+    border-color: var(--vino);
+    box-shadow: inset 0 0 0 1px var(--vino);
+    background: #fbf3f3;
+}
+
+.opcion-tarjeta:has(input:focus-visible) {
+    outline: 2px solid var(--vino);
+    outline-offset: 2px;
+}
+
+.opcion-nombre {
+    font-weight: 700;
+}
+
+.opcion-tarjeta small {
+    font-weight: 400;
+}
+
+.opcion-precio {
+    margin-top: 8px;
+    font: 400 20px Georgia, serif;
+    color: var(--vino);
+}
+
+/* Fichas de selección (sabores, ocasiones, opciones de la torta personalizada). */
+.chips,
+.chips-radio > div[id] {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.chip,
+.chips-radio > div[id] label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    padding: 8px 14px;
+    border: 1px solid var(--borde);
+    border-radius: 20px;
+    background: #fffdf8;
+    color: var(--cafe);
+    font: 400 14px/1.4 'Segoe UI', sans-serif;
+    cursor: pointer;
+}
+
+.chip:hover,
+.chips-radio > div[id] label:hover {
+    background: var(--suave);
+    color: var(--cafe);
+}
+
+.chip.activo,
+.chip:has(input:checked),
+.chips-radio > div[id] label:has(input:checked) {
+    border-color: var(--vino);
+    background: var(--vino);
+    color: white;
+}
+
+.chip input,
+.chips-radio input {
+    accent-color: white;
+}
+
+.precio-grande {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 22px 0 18px;
+}
+
+.precio-grande strong {
+    display: inline-block;
+    font: 400 44px/1 Georgia, serif;
+    color: var(--vino);
+}
+
+.precio-grande span {
+    color: #6d5e53;
+    font-size: 15px;
+}
+
+.compra-ficha {
+    flex-wrap: nowrap;
+    margin-bottom: 8px;
+}
+
+.compartir {
+    margin: 18px 0;
+    font-size: 14px;
+}
+
+.importante {
+    margin-top: 22px;
+    padding: 18px 22px;
+    border: 1px solid var(--borde);
+    border-left: 4px solid var(--vino);
+    border-radius: 10px;
+    background: #fffdf8;
+}
+
+.importante strong {
+    color: var(--vino);
+    font-size: 13px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.importante p {
+    margin: 6px 0 0;
+    font-size: 14px;
+}
+
+.espacio-grande {
+    margin-top: 72px;
+}
+
+.espacio-abajo {
+    margin-bottom: 22px;
+}
+
+/* ---------- Tortas personalizadas ---------- */
+.pasos-4 {
+    grid-template-columns: repeat(4, 1fr);
+}
+
+.galeria {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    margin-top: 22px;
+}
+
+.galeria-item {
+    margin: 0;
+    overflow: hidden;
+    border: 1px solid var(--borde);
+    border-radius: 12px;
+    background: #fffdf8;
+}
+
+.galeria-item[hidden] {
+    display: none;
+}
+
+.galeria-item img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+}
+
+.galeria-item figcaption {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 16px 18px 18px;
+    font: 400 19px/1.3 Georgia, serif;
+}
+
+.galeria-item figcaption small {
+    color: var(--vino);
+    font: 700 11px 'Segoe UI', sans-serif;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+.galeria-item figcaption a {
+    font: 400 14px 'Segoe UI', sans-serif;
+}
+
+.estimado {
+    position: sticky;
+    top: 24px;
+}
+
+.estimado-monto {
+    display: block;
+    margin: 4px 0 16px;
+    font: 400 46px/1 Georgia, serif;
+    color: var(--vino);
+}
+
+.confirmacion {
+    padding: 36px 40px;
+    border: 1px solid #cfe1c3;
+    border-left: 5px solid #54683c;
+    border-radius: 14px;
+    background: #f3f8ee;
+}
+
+.confirmacion h3 {
+    margin-top: 0;
+}
+
+.solicitud-cliente {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 18px;
+    margin-bottom: 12px;
+    padding: 18px 22px;
+    border: 1px solid var(--borde);
+    border-radius: 10px;
+    background: #fffdf8;
+}
+
+.solicitud-cliente small {
+    display: block;
+}
+
+.solicitud-cliente p {
+    margin: 6px 0 0;
+    font-size: 14px;
+}
+
+.estado-sol-nueva {
+    background: #fbf0dc;
+    color: #7a5310;
+}
+
+.estado-sol-cotizada {
+    background: #e2ebf3;
+    color: #2c4a66;
+}
+
+.estado-sol-aceptada {
+    background: #dfeee6;
+    color: #23573d;
+}
+
+.estado-sol-rechazada {
+    background: #f6e1de;
+    color: #7c2a1f;
+}
+
+.tabla-form {
+    white-space: normal;
+}
+
+.tabla-form td,
+.tabla-form th {
+    padding: 6px;
+    border: 0;
+}
+
+/* ---------- Contacto ---------- */
+.contacto {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 56px;
+    align-items: start;
+}
+
+.contacto .panel {
+    margin: 0;
+    max-width: none;
+}
+
+.contacto .panel h2 {
+    margin-top: 0;
+}
+
+.canales {
+    display: grid;
+    gap: 12px;
+    margin: 26px 0;
+    padding: 0;
+    list-style: none;
+}
+
+.canal {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 14px 18px;
+    border: 1px solid var(--borde);
+    border-radius: 12px;
+    background: #fffdf8;
+}
+
+.canal-icono {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: var(--suave);
+    font-size: 18px;
+}
+
+.canal small {
+    display: block;
+}
+
+.canal a,
+.canal span:not(.canal-icono) {
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.horario h2 {
+    font-size: 24px;
+}
+
+.preguntas details {
+    margin-bottom: 10px;
+    padding: 16px 20px;
+    border: 1px solid var(--borde);
+    border-radius: 10px;
+    background: #fffdf8;
+}
+
+.preguntas summary {
+    cursor: pointer;
+    font: 400 19px Georgia, serif;
+}
+
+.preguntas p {
+    margin: 10px 0 0;
+    color: #65564d;
+}
+
+/* El catálogo original se mantiene (y sus pruebas), pero el menú usa una sola página de compra. */
+nav > a[href="/catalogo/"] {
+    display: none;
+}
+
+/* ---------- Adaptación a pantallas pequeñas ---------- */
+@media (max-width: 800px) {
+    .dos-columnas,
+    .fila,
+    .dos-bloques {
+        grid-template-columns: 1fr;
+    }
+
+    .menu-lista {
+        left: 0;
+        right: auto;
+    }
+
+    .titulo {
+        flex-wrap: wrap;
+    }
+
+    .barra {
+        grid-template-columns: 90px 1fr 70px;
+    }
+
+    .servicio,
+    .categorias-landing,
+    .pasos,
+    .pasos-4,
+    .galeria,
+    .ficha-producto,
+    .contacto {
+        grid-template-columns: 1fr;
+    }
+
+    .compra-ficha {
+        flex-wrap: wrap;
+    }
+
+    .estimado {
+        position: static;
+    }
+
+    .precio-grande strong,
+    .estimado-monto {
+        font-size: 36px;
+    }
+
+    .servicio div + div {
+        border-left: 0;
+        border-top: 1px solid var(--borde);
+    }
+
+    .promo {
+        grid-template-columns: 1fr;
+        padding: 32px 26px;
+    }
+
+    .landing section {
+        margin-bottom: 60px;
+    }
+}
+
+@media print {
+    header,
+    footer,
+    nav,
+    .no-imprimir,
+    .mensaje {
+        display: none !important;
+    }
+
+    body,
+    .panel {
+        background: white;
+        border: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tarjeta-enlace,
+    .categoria-landing img {
+        transition: none;
+    }
+}

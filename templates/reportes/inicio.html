@@ -1,0 +1,30 @@
+{# Autor: Emerson Flores Calsina. CU06 Generar Reportes: tipos disponibles. #}
+{% extends "base.html" %}
+{% block title %}Reportes · Mistianos{% endblock %}
+{% block content %}
+    <p class="eyebrow">ESPACIO DEL ADMINISTRADOR</p>
+    <h1>Reportes</h1>
+    <p>Elige el tipo de reporte. Se calculan con Pandas y NumPy sobre una copia de los datos, sin modificarlos. El <a href="{% url 'panel' %}">panel rápido</a> sigue disponible para el personal.</p>
+    <div class="tarjetas">
+        {% for t in tipos %}
+            <a class="panel tarjeta-enlace" href="{% url 'reportes:generar' t.codigo %}">
+                <h3>{{ t.nombre }}</h3>
+                <p>{{ t.descripcion }}</p>
+                <small>{% if t.requiere_fechas %}Pide un rango de fechas{% else %}Situación actual{% endif %} →</small>
+            </a>
+        {% endfor %}
+    </div>
+    <h2>Últimos reportes generados</h2>
+    <div class="tabla">
+        <table>
+            <thead><tr><th>Fecha</th><th>Tipo</th><th>Rango</th><th>Filas</th><th>Generado por</th></tr></thead>
+            <tbody>
+                {% for r in recientes %}
+                    <tr><td>{{ r.fecha|date:"d/m/Y H:i" }}</td><td>{{ r.tipo }}</td><td>{% if r.fecha_inicio %}{{ r.fecha_inicio|date:"d/m/Y" }} – {{ r.fecha_fin|date:"d/m/Y" }}{% else %}—{% endif %}</td><td>{{ r.filas }}</td><td>{{ r.usuario|default:'—' }}</td></tr>
+                {% empty %}
+                    <tr><td colspan="5">Todavía no se generaron reportes.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

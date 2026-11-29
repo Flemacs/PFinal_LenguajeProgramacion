@@ -1,0 +1,57 @@
+{# Autor: Kevin Santiago Morales Zúñiga. Colaborador: Juan Velasquez. #}
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>
+            {% block title %}
+                Mistianos · Pastelería fina
+            {% endblock %}
+        </title>
+        <link rel="stylesheet" href="{% static 'css/estilos.css' %}">
+        {# Ampliación · Autor: Emerson Flores Calsina. Estilos de las páginas nuevas. #}
+        <link rel="stylesheet" href="{% static 'css/ampliacion.css' %}">
+    </head>
+    <body>
+        <header>
+            <a class="marca" href="{% url 'inicio' %}">
+                Mistianos
+                <span>PASTELERÍA FINA · PROYECTO ACADÉMICO</span>
+            </a>
+            <nav aria-label="Navegación principal">
+                <a href="{% url 'inicio' %}">Inicio</a>
+                <a href="{% url 'catalogo' %}">Catálogo</a>
+                {# Ampliación · Autor: Emerson Flores Calsina. Enlaces de tienda, cuenta y gestión por rol. #}
+                {% include "ampliacion/nav.html" %}
+                {% if user.is_authenticated %}
+                    {% if user.is_staff %}
+                        <a href="{% url 'gestion' %}">Gestión</a>
+                        <a href="{% url 'clientes' %}">Clientes</a>
+                        <a href="{% url 'pedidos' %}">Pedidos</a>
+                        <a href="{% url 'panel' %}">Panel</a>
+                        <a href="{% url 'consulta_logica' %}">Disponibilidad</a>
+                        <a href="{% url 'admin:index' %}">Administración</a>
+                    {% endif %}
+                    <form action="{% url 'logout' %}" method="post">
+                        {% csrf_token %}
+                        <button class="enlace">Cerrar sesión</button>
+                    </form>
+                {% else %}
+                    <a class="acceso" href="{% url 'login' %}">Acceso del personal</a>
+                {% endif %}
+            </nav>
+        </header>
+        <main>
+            {% for message in messages %}
+                <div class="mensaje" role="status">{{ message }}</div>
+            {% endfor %}
+            {% block content %}{% endblock %}
+        </main>
+        <footer>
+            <span>Mistianos · Pastelería fina</span>
+            <span>Proyecto final · Kevin Santiago Morales Zúñiga-Emerson Flores Calsina-Juan Velasquez Pacheco </span>
+        </footer>
+    </body>
+</html>

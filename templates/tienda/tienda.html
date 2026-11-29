@@ -1,0 +1,42 @@
+{# Autor: Emerson Flores Calsina. Páginas Tienda (4.6.1.5) y Productos (4.6.1.6); `modo` elige la variante. #}
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{% if modo == "tienda" %}Tienda{% else %}Productos{% endif %} · Mistianos{% endblock %}
+{% block content %}
+    <div class="titulo">
+        <div>
+            <p class="eyebrow">CATÁLOGO · TIENDA EN LÍNEA</p>
+            <h1>{% if modo == "tienda" %}¡Delicias únicas para cada ocasión!{% else %}Las más pedidas{% endif %}</h1>
+            <p>Elige tus favoritos, recíbelos en casa o recógelos en tienda.</p>
+        </div>
+        <a class="boton" href="{% url 'tienda:carrito' %}">Ver carrito ({{ carrito_unidades }})</a>
+    </div>
+    <form method="get" class="filtros">
+        <div>
+            <label for="q">Buscar</label>
+            <input id="q" name="q" value="{{ q }}" placeholder="Torta, cheesecake, alfajores…">
+        </div>
+        <div>
+            <label for="categoria">Categoría</label>
+            <select id="categoria" name="categoria">
+                <option value="">Todas</option>
+                {% for c in categorias %}
+                    <option value="{{ c.pk }}" {% if categoria == c.pk|stringformat:'d' %}selected{% endif %}>{{ c.nombre }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <button>Buscar</button>
+        <a href="{% if modo == 'tienda' %}{% url 'tienda:tienda' %}{% else %}{% url 'tienda:productos' %}{% endif %}">Limpiar</a>
+    </form>
+    <div class="tarjetas espacio-arriba">
+        {% for producto in page_obj %}
+            {% include "tienda/tarjeta_compra.html" %}
+        {% empty %}
+            <p class="vacio">
+                {% if q or categoria %}No encontramos productos con esos filtros.{% else %}Aún no hay productos a la venta.{% endif %}
+            </p>
+        {% endfor %}
+    </div>
+    {% include "pedidos/paginacion.html" %}
+    <script src="{% static 'js/tienda.js' %}" defer></script>
+{% endblock %}

@@ -1,0 +1,49 @@
+{# Autor: Emerson Flores Calsina. Tarjeta de producto: foto, precio («desde» si tiene tamaños) y compra rápida o ficha. #}
+{% load static catalogo_imagenes %}
+{% imagen_producto producto as imagen %}
+{% with ficha=producto.ficha %}
+<article class="tarjeta">
+    <a class="miniatura" href="{% url 'tienda:producto' producto.pk %}" aria-label="Ver {{ producto.nombre }}">
+        <img src="{% static imagen.ruta %}" alt="{{ imagen.alt }}" width="720" height="540" loading="lazy" decoding="async">
+        {% if not producto.stock %}<span class="estado-foto">Agotado</span>
+        {% elif ficha.etiqueta %}<span class="sello">{{ ficha.etiqueta }}</span>{% endif %}
+    </a>
+    <div class="contenido">
+        <p class="eyebrow">{{ producto.categoria.nombre }}</p>
+        <h3><a class="titulo-producto" href="{% url 'tienda:producto' producto.pk %}">{{ producto.nombre }}</a></h3>
+        <p>{{ producto.descripcion|default:'Una propuesta dulce para compartir.'|truncatechars:90 }}</p>
+        {% with tamanos=ficha.presentaciones.all %}
+            <div class="precio">
+                <strong>{% if tamanos %}<small class="desde">Desde</small> S/ {{ tamanos.0.precio|floatformat:'2u' }}{% else %}S/ {{ producto.precio|floatformat:'2u' }}{% endif %}</strong>
+                <span class="etiqueta">{% if producto.stock %}{{ producto.stock }} disponibles{% else %}Sin stock{% endif %}</span>
+            </div>
+            {% if tamanos %}
+                <p class="tamanos-resumen">{% for t in tamanos %}{{ t.nombre }}{% if not forloop.last %} · {% endif %}{% endfor %}</p>
+            {% endif %}
+            {% if producto.stock %}
+                {% if tamanos %}
+                    <a class="boton boton-ancho" href="{% url 'tienda:producto' producto.pk %}">Elegir tamaño y sabor</a>
+                {% else %}
+                    <form method="post" action="{% url 'tienda:carrito_agregar' %}" class="compra">
+                        {% csrf_token %}
+                        <input type="hidden" name="producto" value="{{ producto.pk }}">
+                        <input type="hidden" name="siguiente" value="{{ request.get_full_path }}">
+                        {% if modo == "tienda" %}
+                            <label class="solo-lectores" for="cantidad-{{ producto.pk }}">Cantidad de {{ producto.nombre }}</label>
+                            <div class="cantidad">
+                                <button type="button" class="paso" data-paso="-1" aria-label="Quitar una unidad">−</button>
+                                <input id="cantidad-{{ producto.pk }}" name="cantidad" type="number" value="1" min="1" max="{{ producto.stock|stringformat:'d' }}">
+                                <button type="button" class="paso" data-paso="1" aria-label="Agregar una unidad">+</button>
+                            </div>
+                            <button name="comprar" value="1">Comprar</button>
+                        {% else %}
+                            <input type="hidden" name="cantidad" value="1">
+                            <button>Agregar al carrito</button>
+                        {% endif %}
+                    </form>
+                {% endif %}
+            {% endif %}
+        {% endwith %}
+    </div>
+</article>
+{% endwith %}

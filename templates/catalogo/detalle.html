@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% load static catalogo_imagenes %}
+<!-- Autor: Kevin Santiago Morales Zúñiga -->
+{% block content %}
+    <section class="panel">
+        <a href="{% url 'gestion' %}">← Volver a productos</a>
+        <p class="eyebrow">
+            {{ producto.codigo }}
+            ·
+            {{ producto.categoria }}
+        </p>
+        <h1>{{ producto.nombre }}</h1>
+        {% imagen_producto producto as imagen %}
+        <figure class="foto-detalle">
+            <img src="{% static imagen.ruta %}" alt="{{ imagen.alt }}"
+                 width="960" height="640" decoding="async">
+            <figcaption class="nota">Imagen ilustrativa del producto.</figcaption>
+        </figure>
+        <p>{{ producto.descripcion|default:'Sin descripción.' }}</p>
+        <dl>
+            <dt>Precio</dt>
+            <dd>
+                S/
+                {{ producto.precio|floatformat:'2u' }}
+            </dd>
+            <dt>Stock</dt>
+            <dd>
+                {{ producto.stock }}
+            </dd>
+            <dt>Estado</dt>
+            <dd>
+                {% if producto.activo %}
+                    Activo
+                {% else %}
+                    Inactivo
+                {% endif %}
+            </dd>
+            <dt>Creado</dt>
+            <dd>
+                {{ producto.fecha_creacion }}
+            </dd>
+            <dt>Actualizado</dt>
+            <dd>
+                {{ producto.fecha_actualizacion }}
+            </dd>
+        </dl>
+        <div class="acciones">
+            <a class="boton" href="{% url 'editar' producto.pk %}">Editar</a>
+            <a href="{% url 'eliminar' producto.pk %}">Eliminar</a>
+        </div>
+    </section>
+{% endblock %}

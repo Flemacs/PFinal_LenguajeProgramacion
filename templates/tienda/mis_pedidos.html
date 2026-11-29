@@ -1,0 +1,72 @@
+{# Autor: Emerson Flores Calsina. CU03 Ver Historial de Pedidos. #}
+{% extends "base.html" %}
+{% block title %}Mis pedidos · Mistianos{% endblock %}
+{% block content %}
+    <div class="titulo">
+        <div>
+            <p class="eyebrow">TU CUENTA</p>
+            <h1>Mis pedidos</h1>
+        </div>
+        <div class="pestanas">
+            <a href="?ver=todos" {% if vista == "todos" %}aria-current="page"{% endif %}>Historial completo</a>
+            <a href="?ver=activos" {% if vista == "activos" %}aria-current="page"{% endif %}>En curso</a>
+        </div>
+    </div>
+    <div class="tabla">
+        <table>
+            <thead>
+                <tr><th>Pedido</th><th>Fecha</th><th>Productos</th><th>Entrega</th><th>Total</th><th>Estado</th><th></th></tr>
+            </thead>
+            <tbody>
+                {% for p in page_obj %}
+                    <tr>
+                        <td>N.º {{ p.pk }}</td>
+                        <td>{{ p.fecha|date:"d/m/Y H:i" }}</td>
+                        <td>{% for d in p.detalles.all %}{{ d.cantidad }} × {{ d.producto.nombre }}{% if d.opcion %} <small>({{ d.opcion.presentacion|default:d.opcion.sabor }})</small>{% endif %}{% if not forloop.last %}<br>{% endif %}{% endfor %}</td>
+                        <td>{{ p.info.get_tipo_entrega_display|default:'En tienda' }}</td>
+                        <td class="importe">S/ {{ p.total|floatformat:'2u' }}</td>
+                        <td><span class="estado estado-{{ p.estado }}">{{ p.get_estado_display }}</span></td>
+                        <td><a href="{% url 'tienda:pedido' p.pk %}">Ver detalle</a></td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="7">
+                        {% if vista == "activos" %}
+                            No tienes pedidos pendientes. <a href="?ver=todos">Ver historial completo</a>.
+                        {% else %}
+                            No hay historial disponible todavía. <a href="{% url 'tienda:tienda' %}">Haz tu primer pedido</a>.
+                        {% endif %}
+                    </td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <small>El total no descuenta promociones; el importe cobrado figura en el detalle y en la boleta.</small>
+    {% include "pedidos/paginacion.html" %}
+
+    <section id="personalizadas" class="espacio-grande">
+        <div class="titulo">
+            <div>
+                <p class="eyebrow">TORTAS A MEDIDA</p>
+                <h2>Mis tortas personalizadas</h2>
+            </div>
+            <a class="boton secundario" href="{% url 'tienda:personalizadas' %}#disena">Diseñar una torta</a>
+        </div>
+        {% for s in solicitudes %}
+            <article class="solicitud-cliente">
+                <div>
+                    <strong>N.º {{ s.pk }} · {{ s.get_ocasion_display }}</strong>
+                    <small>Para el {{ s.fecha_evento|date:"d/m/Y" }} · estimado S/ {{ s.precio_estimado|floatformat:'2u' }}</small>
+                    {% if s.respuesta %}<p>{{ s.respuesta }}</p>{% endif %}
+                </div>
+                <div class="acciones">
+                    <span class="estado estado-sol-{{ s.estado }}">{{ s.get_estado_display }}{% if s.precio_cotizado %} · S/ {{ s.precio_cotizado|floatformat:'2u' }}{% endif %}</span>
+                    {% if s.estado == "cotizada" %}
+                        <form method="post" action="{% url 'tienda:solicitud_responder' s.pk %}" class="en-linea">{% csrf_token %}<button name="accion" value="aceptar">Aceptar</button> <button name="accion" value="rechazar" class="secundario">Rechazar</button></form>
+                    {% endif %}
+                </div>
+            </article>
+        {% empty %}
+            <p class="vacio">Aún no has diseñado tortas a medida.</p>
+        {% endfor %}
+    </section>
+{% endblock %}

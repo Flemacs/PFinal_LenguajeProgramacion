@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+<!-- Autor: Kevin Santiago Morales Zúñiga -->
+{% block content %}
+    <a href="{% url 'pedidos' %}">← Volver a pedidos</a>
+    <h1>Registrar pedido</h1>
+    <p>
+        El stock se reserva al guardar. Los precios se toman del catálogo. Complete de una a cinco filas; puede dejar las demás vacías.
+    </p>
+    <p>
+        Si no encuentra al cliente,
+        <a href="{% url 'cliente_nuevo' %}">registre primero sus datos</a>
+        .
+    </p>
+    {% if puede_registrar %}
+    <form method="post">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        {{ form.token }}
+        {{ form.token.errors }}
+        <div class="campo">
+            {{ form.cliente.label_tag }}
+            {{ form.cliente }}
+            {{ form.cliente.errors }}
+        </div>
+        <div class="campo">
+            {{ form.observaciones.label_tag }}
+            {{ form.observaciones }}
+            {{ form.observaciones.errors }}
+        </div>
+        {{ lineas.management_form }}
+        {{ lineas.non_form_errors }}
+        <div class="tabla">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Producto</th>
+                        <th>Cantidad</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for linea in lineas %}
+                        <tr>
+                            <td>
+                                <label class="solo-lectores" for="{{ linea.producto.id_for_label }}">Producto de la fila {{ forloop.counter }}</label>
+                                {{ linea.producto }}
+                                {{ linea.producto.errors }}
+                            </td>
+                            <td>
+                                <label class="solo-lectores" for="{{ linea.cantidad.id_for_label }}">Cantidad de la fila {{ forloop.counter }}</label>
+                                {{ linea.cantidad }}
+                                {{ linea.cantidad.errors }}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="acciones campo">
+            <button>Registrar y reservar stock</button>
+            <a href="{% url 'pedidos' %}">Cancelar</a>
+        </div>
+    </form>
+    {% else %}
+        <section class="panel" aria-labelledby="requisitos-pedido">
+            <h2 id="requisitos-pedido">Antes de registrar un pedido</h2>
+            {% if not hay_clientes %}
+                <p>No hay clientes registrados. <a href="{% url 'cliente_nuevo' %}">Registrar un cliente</a>.</p>
+            {% endif %}
+            {% if not hay_productos %}
+                <p>No hay productos activos con stock disponible. <a href="{% url 'gestion' %}">Revisar productos y existencias</a>.</p>
+            {% endif %}
+            <p>Cuando tengas un cliente y productos disponibles, podrás registrar el pedido.</p>
+            <a href="{% url 'pedido_nuevo' %}">Volver a comprobar disponibilidad</a>
+        </section>
+    {% endif %}
+{% endblock %}

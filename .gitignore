@@ -1,0 +1,8 @@
+# Colaborador: Juan Velasquez. Nunca publique claves ni bases de datos privadas.
+.env
+.venv/
+__pycache__/
+*.py[cod]
+*.csv
+db.sqlite3
+.vscode/
