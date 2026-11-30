@@ -261,7 +261,7 @@ def pedidos_exportar(request):
     sufijo = f"-{estado}" if estado else ""
     respuesta["Content-Disposition"] = f'attachment; filename="pedidos{sufijo}.csv"'
     respuesta.write("\ufeff")  # BOM: Excel reconoce las tildes en UTF-8.
-    escritor = csv.writer(respuesta)
+    escritor = csv.writer(respuesta, delimiter=";")
     escritor.writerow(
         ["pedido", "fecha", "cliente", "estado", "productos", "total", "observaciones"]
     )

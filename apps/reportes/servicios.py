@@ -110,7 +110,7 @@ def a_csv(resultado):
     """Exportación (punto de inclusión de CU06). BOM para que Excel lea las tildes."""
     salida = io.StringIO()
     salida.write("﻿")
-    escritor = csv.writer(salida)
+    escritor = csv.writer(salida, delimiter=";")
     escritor.writerow(resultado.columnas)
     for fila in resultado.filas:
         escritor.writerow([neutralizar_celda(v) if isinstance(v, str) else v for v in fila])
